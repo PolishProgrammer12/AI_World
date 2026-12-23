@@ -1,4 +1,4 @@
-"""Pydantic models for world state, locations, and inhabitants."""
+"""Pydantic models for world state, locations, needs, and inhabitants."""
 
 from __future__ import annotations
 
@@ -22,21 +22,50 @@ class LocationInfo(BaseModel):
     position: Vec3
 
 
+class CharacterNeeds(BaseModel):
+    """Five core inhabitant needs bounded between 0 and 100."""
+
+    hunger: float = Field(default=80.0, ge=0.0, le=100.0)
+    energy: float = Field(default=85.0, ge=0.0, le=100.0)
+    social: float = Field(default=70.0, ge=0.0, le=100.0)
+    happiness: float = Field(default=75.0, ge=0.0, le=100.0)
+    comfort: float = Field(default=80.0, ge=0.0, le=100.0)
+
+    def clamp_all(self) -> None:
+        """Keep every need within [0, 100]."""
+        self.hunger = max(0.0, min(100.0, round(self.hunger, 1)))
+        self.energy = max(0.0, min(100.0, round(self.energy, 1)))
+        self.social = max(0.0, min(100.0, round(self.social, 1)))
+        self.happiness = max(0.0, min(100.0, round(self.happiness, 1)))
+        self.comfort = max(0.0, min(100.0, round(self.comfort, 1)))
+
+
 class InhabitantState(BaseModel):
-    """Live state of a town inhabitant synchronized with Godot."""
+    """Live state and profile of a town inhabitant synchronized with Godot."""
 
     id: str
     name: str
     age: int
     occupation: str
     personality: str
+    interests: list[str] = Field(default_factory=list)
+    skills: dict[str, int] = Field(default_factory=dict)
+    short_term_goals: list[str] = Field(default_factory=list)
+    long_term_goals: list[str] = Field(default_factory=list)
+    financial_status: float = 100.0
+    needs: CharacterNeeds = Field(default_factory=CharacterNeeds)
     home_location: str
     work_location: str
     current_location: str
+    current_action: str = "idle"
     current_activity: str
+    decision_reason: str = "Starting the day"
+    decision_source: str = "routine"  # routine | llm | player
     target_location: str
     position: Vec3
     color_hex: str = "#4fa3ff"
+    busy_until_minute: float = 0.0
+    last_llm_decision_ts: float = 0.0
 
 
 class WorldStateSnapshot(BaseModel):

@@ -160,6 +160,7 @@ async def simulation_websocket(websocket: WebSocket) -> None:
     await websocket.accept()
     llm_client: LLMClient = websocket.app.state.llm_client
     world_manager: WorldManager = websocket.app.state.world_manager
+    world_manager.register_ws(websocket)
 
     try:
         status = await llm_client.get_status(
@@ -267,4 +268,5 @@ async def simulation_websocket(websocket: WebSocket) -> None:
                     {"type": "error", "message": f"Unknown message type: {msg_type}"}
                 )
     except WebSocketDisconnect:
+        world_manager.unregister_ws(websocket)
         return

@@ -66,7 +66,7 @@ func _process(delta: float) -> void:
 		_sync_timer = 0.0
 		for char_id in _inhabitants:
 			var node: InhabitantScript = _inhabitants[char_id]
-			_backend.send_inhabitant_sync(char_id, node.global_position, false)
+			_backend.send_inhabitant_sync(char_id, node.global_position, node.is_at_destination())
 
 
 func select_inhabitant(character_id: String) -> void:

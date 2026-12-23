@@ -26,9 +26,16 @@ var _location_ids: Array[String] = []
 @onready var _insp_name: Label = %InspectorName
 @onready var _insp_role: Label = %InspectorRole
 @onready var _insp_personality: Label = %InspectorPersonality
+@onready var _insp_goals: Label = %InspectorGoals
 @onready var _insp_location: Label = %InspectorLocation
 @onready var _insp_target: Label = %InspectorTarget
 @onready var _insp_activity: Label = %InspectorActivity
+@onready var _insp_reason: Label = %InspectorReason
+@onready var _need_hunger: ProgressBar = %HungerBar
+@onready var _need_energy: ProgressBar = %EnergyBar
+@onready var _need_social: ProgressBar = %SocialBar
+@onready var _need_happiness: ProgressBar = %HappinessBar
+@onready var _need_comfort: ProgressBar = %ComfortBar
 @onready var _dest_option: OptionButton = %DestinationOption
 @onready var _send_char_btn: Button = %SendCharacterButton
 
@@ -137,12 +144,34 @@ func _on_roster_updated(inhabitants: Array, locations: Array) -> void:
 
 func _on_inhabitant_selected(data: Dictionary) -> void:
 	_selected_char_id = str(data.get("id", ""))
-	_insp_name.text = "%s (Age %s)" % [str(data.get("name", "?")), str(data.get("age", "?"))]
+	var money := float(data.get("financial_status", 0.0))
+	_insp_name.text = "%s (Age %s)  —  $%.0f" % [
+		str(data.get("name", "?")),
+		str(data.get("age", "?")),
+		money,
+	]
 	_insp_role.text = "Occupation: %s" % str(data.get("occupation", "Unknown"))
 	_insp_personality.text = "Personality: %s" % str(data.get("personality", "Unknown"))
+
+	var goals: Variant = data.get("short_term_goals", [])
+	var goal_text := str(goals[0]) if (goals is Array and goals.size() > 0) else "-"
+	_insp_goals.text = "Goal: %s" % goal_text
+
 	_insp_location.text = "Location: %s" % str(data.get("current_location", "Unknown"))
 	_insp_target.text = "Target: %s" % str(data.get("target_location", "None"))
 	_insp_activity.text = "Activity: %s" % str(data.get("current_activity", "Idle"))
+	_insp_reason.text = "Reason [%s]: %s" % [
+		str(data.get("decision_source", "routine")),
+		str(data.get("decision_reason", "-")),
+	]
+
+	var needs: Variant = data.get("needs", {})
+	if needs is Dictionary:
+		_need_hunger.value = float(needs.get("hunger", 0.0))
+		_need_energy.value = float(needs.get("energy", 0.0))
+		_need_social.value = float(needs.get("social", 0.0))
+		_need_happiness.value = float(needs.get("happiness", 0.0))
+		_need_comfort.value = float(needs.get("comfort", 0.0))
 
 
 func _on_refresh_pressed() -> void:

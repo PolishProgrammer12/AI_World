@@ -111,8 +111,8 @@ text = "AI System Status"
 layout_mode = 1
 offset_left = 12.0
 offset_top = 70.0
-offset_right = 310.0
-offset_bottom = 560.0
+offset_right = 330.0
+offset_bottom = 665.0
 
 [node name="LeftMargin" type="MarginContainer" parent="UI/WorldHUD/LeftPanel"]
 layout_mode = 2
@@ -157,6 +157,12 @@ layout_mode = 2
 text = "Personality: -"
 autowrap_mode = 3
 
+[node name="InspectorGoals" type="Label" parent="UI/WorldHUD/LeftPanel/LeftMargin/LeftVBox"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Goal: -"
+autowrap_mode = 3
+
 [node name="InspectorLocation" type="Label" parent="UI/WorldHUD/LeftPanel/LeftMargin/LeftVBox"]
 unique_name_in_owner = true
 layout_mode = 2
@@ -172,6 +178,73 @@ unique_name_in_owner = true
 layout_mode = 2
 text = "Activity: -"
 autowrap_mode = 3
+
+[node name="InspectorReason" type="Label" parent="UI/WorldHUD/LeftPanel/LeftMargin/LeftVBox"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Reason: -"
+autowrap_mode = 3
+
+[node name="NeedsGrid" type="GridContainer" parent="UI/WorldHUD/LeftPanel/LeftMargin/LeftVBox"]
+layout_mode = 2
+theme_override_constants/h_separation = 8
+theme_override_constants/v_separation = 4
+columns = 2
+
+[node name="HungerLbl" type="Label" parent="UI/WorldHUD/LeftPanel/LeftMargin/LeftVBox/NeedsGrid"]
+layout_mode = 2
+text = "Hunger"
+
+[node name="HungerBar" type="ProgressBar" parent="UI/WorldHUD/LeftPanel/LeftMargin/LeftVBox/NeedsGrid"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(180, 18)
+layout_mode = 2
+size_flags_horizontal = 3
+value = 80.0
+
+[node name="EnergyLbl" type="Label" parent="UI/WorldHUD/LeftPanel/LeftMargin/LeftVBox/NeedsGrid"]
+layout_mode = 2
+text = "Energy"
+
+[node name="EnergyBar" type="ProgressBar" parent="UI/WorldHUD/LeftPanel/LeftMargin/LeftVBox/NeedsGrid"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(180, 18)
+layout_mode = 2
+size_flags_horizontal = 3
+value = 80.0
+
+[node name="SocialLbl" type="Label" parent="UI/WorldHUD/LeftPanel/LeftMargin/LeftVBox/NeedsGrid"]
+layout_mode = 2
+text = "Social"
+
+[node name="SocialBar" type="ProgressBar" parent="UI/WorldHUD/LeftPanel/LeftMargin/LeftVBox/NeedsGrid"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(180, 18)
+layout_mode = 2
+size_flags_horizontal = 3
+value = 70.0
+
+[node name="HappinessLbl" type="Label" parent="UI/WorldHUD/LeftPanel/LeftMargin/LeftVBox/NeedsGrid"]
+layout_mode = 2
+text = "Happiness"
+
+[node name="HappinessBar" type="ProgressBar" parent="UI/WorldHUD/LeftPanel/LeftMargin/LeftVBox/NeedsGrid"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(180, 18)
+layout_mode = 2
+size_flags_horizontal = 3
+value = 75.0
+
+[node name="ComfortLbl" type="Label" parent="UI/WorldHUD/LeftPanel/LeftMargin/LeftVBox/NeedsGrid"]
+layout_mode = 2
+text = "Comfort"
+
+[node name="ComfortBar" type="ProgressBar" parent="UI/WorldHUD/LeftPanel/LeftMargin/LeftVBox/NeedsGrid"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(180, 18)
+layout_mode = 2
+size_flags_horizontal = 3
+value = 80.0
 
 [node name="MoveRow" type="HBoxContainer" parent="UI/WorldHUD/LeftPanel/LeftMargin/LeftVBox"]
 layout_mode = 2

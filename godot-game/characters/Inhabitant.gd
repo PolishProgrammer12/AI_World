@@ -68,6 +68,10 @@ func set_selected(selected: bool) -> void:
 		_selection_ring.visible = selected
 
 
+func is_at_destination() -> bool:
+	return _nav_agent != null and _nav_agent.is_navigation_finished()
+
+
 func set_navigation_target(target_pos: Vector3) -> void:
 	if _nav_agent == null:
 		return
