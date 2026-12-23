@@ -129,3 +129,16 @@ Open `godot-game/project.godot` in Godot 4.3+ (tested on **Godot 4.8**) and pres
 - **Warning & Error Fixes**:
   - Fixed integer division warning in `WorldHUD.gd` and aligned `NavigationMesh` `cell_size`/`cell_height` (`0.25`) with `agent_radius`/`agent_height` in `TownWorld.gd` for 0-warning headless and editor runs.
 
+### Milestone 4 (Part 1): Town Detail, Streetlights, Biomes & Walkways
+- **Road-Clear Plots & Connecting Walkways** (`godot-game/environments/TownWorld.gd`, `backend/characters/roster.py`):
+  - Repositioned **Town Bakery**, **Craftsman Workshop**, **General Store**, and residential plots so zero buildings overlap roads or paths.
+  - Added stone walkways connecting every house, service, and shop directly to its adjacent street.
+- **Detailed Streetlights**:
+  - Upgraded `_create_lamppost()` with stepped stone bases, iron poles, cantilevered arms, lantern caps, glowing bulbs, and night-activated `OmniLight3D`s placed with varied, non-repetitive spacing along avenues, neighborhood streets, and lake paths.
+- **Tree Biomes, Bushes & Grass**:
+  - Added **Spruce / Pine** biome (3-tier stacked cones) in the northern outskirts, **Birch Grove** (white bark with dark bands) near Willow Lake and Willow Park, and **Oak** trees across the neighborhood.
+  - Added flanking **bushes** around houses/services and 55+ **grass tufts** across open lawns.
+- **Lively Town Props**:
+  - Added Town Square zebra **crosswalks**, an **outdoor bakery cafe patio** (table + umbrella), and **mailboxes** beside house walkways.
+
+

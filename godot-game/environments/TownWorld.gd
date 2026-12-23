@@ -113,8 +113,8 @@ func _build_town_geometry() -> void:
 	_create_visual_box_mat("TownSquarePlaza", Vector3(0, 0.02, 0), Vector3(12, 0.04, 12), _mat_stone)
 
 	# Neighborhood & Service Loop Roads
-	_create_visual_box_mat("WestServiceRoad", Vector3(-28, 0.015, 4), Vector3(4.2, 0.03, 56), _mat_asphalt)
-	_create_visual_box_mat("EastServiceRoad", Vector3(28, 0.015, 4), Vector3(4.2, 0.03, 56), _mat_asphalt)
+	_create_visual_box_mat("WestServiceRoad", Vector3(-28, 0.015, 4), Vector3(4.2, 0.03, 58), _mat_asphalt)
+	_create_visual_box_mat("EastServiceRoad", Vector3(28, 0.015, 4), Vector3(4.2, 0.03, 58), _mat_asphalt)
 	_create_visual_box_mat("SouthNeighborhoodRoad", Vector3(-14, 0.015, 24), Vector3(32, 0.03, 4.2), _mat_asphalt)
 	_create_visual_box_mat("NorthServiceConnector", Vector3(0, 0.015, -24), Vector3(60, 0.03, 4.2), _mat_asphalt)
 
@@ -124,32 +124,64 @@ func _build_town_geometry() -> void:
 			_create_visual_box_mat("LineNS_%d" % i, Vector3(0, 0.035, float(i)), Vector3(0.18, 0.01, 1.8), line_mat)
 			_create_visual_box_mat("LineEW_%d" % i, Vector3(float(i), 0.035, 0), Vector3(1.8, 0.01, 0.18), line_mat)
 
+	# Zebra crosswalks around Town Square
+	_build_crosswalks()
+
 	# 4-Lane Northern Highway (ready for future vehicles)
 	_build_highway(Vector3(0, 0, -48))
 
-	# City Center: Multi-tiered fountain, 4 benches, 4 lampposts
+	# City Center: Multi-tiered fountain, benches, planters, detailed lampposts
 	_build_town_square()
 
-	# Residential Neighborhood (original + new houses)
-	_build_cottage("North Cottage", Vector3(-16, 0, -14), Color(0.86, 0.81, 0.72), Color(0.62, 0.26, 0.22), 0.0)
-	_build_cottage("East Residence", Vector3(18, 0, -12), Color(0.76, 0.82, 0.78), Color(0.26, 0.42, 0.56), -PI * 0.5)
-	_build_villa("South Villa", Vector3(-16, 0, 14))
-	_build_cottage("West Bungalow", Vector3(-36, 0, 16), Color(0.88, 0.78, 0.68), Color(0.32, 0.46, 0.34), PI * 0.5)
-	_build_cottage("Maple House", Vector3(-36, 0, 29), Color(0.82, 0.84, 0.88), Color(0.45, 0.30, 0.24), PI * 0.5)
-	_build_cottage("Oak Residence", Vector3(-16, 0, 32), Color(0.86, 0.82, 0.70), Color(0.34, 0.36, 0.48), PI)
+	# Residential Neighborhood (well-spaced, clear of roads, with connecting walkways & bushes)
+	_build_cottage("North Cottage", Vector3(-15, 0, -17), Color(0.86, 0.81, 0.72), Color(0.62, 0.26, 0.22), PI)
+	_create_walkway(Vector3(-15, 0, -19.5), Vector3(-15, 0, -21.9))
+	_create_mailbox(Vector3(-13.6, 0, -21.2))
 
-	# City Center Workplaces & Shop
-	_build_bakery(Vector3(-17, 0, 0))
-	_build_workshop(Vector3(19, 0, 2))
-	_build_general_store(Vector3(2, 0, -15))
+	_build_cottage("East Residence", Vector3(17, 0, -16), Color(0.76, 0.82, 0.78), Color(0.26, 0.42, 0.56), PI)
+	_create_walkway(Vector3(17, 0, -18.5), Vector3(17, 0, -21.9))
+	_create_mailbox(Vector3(18.4, 0, -21.2))
+
+	_build_villa("South Villa", Vector3(-15, 0, 14.5))
+	_create_walkway(Vector3(-15, 0, 11.2), Vector3(-15, 0, 2.6))
+	_create_mailbox(Vector3(-13.4, 0, 4.0))
+
+	_build_cottage("West Bungalow", Vector3(-36.5, 0, 14), Color(0.88, 0.78, 0.68), Color(0.32, 0.46, 0.34), PI * 0.5)
+	_create_walkway(Vector3(-33.8, 0, 14), Vector3(-30.1, 0, 14))
+	_create_mailbox(Vector3(-30.8, 0, 15.4))
+
+	_build_cottage("Maple House", Vector3(-36.5, 0, 29), Color(0.82, 0.84, 0.88), Color(0.45, 0.30, 0.24), PI * 0.5)
+	_create_walkway(Vector3(-33.8, 0, 29), Vector3(-30.1, 0, 29))
+	_create_mailbox(Vector3(-30.8, 0, 30.4))
+
+	_build_cottage("Oak Residence", Vector3(-15, 0, 32), Color(0.86, 0.82, 0.70), Color(0.34, 0.36, 0.48), PI)
+	_create_walkway(Vector3(-15, 0, 29.4), Vector3(-15, 0, 26.1))
+	_create_mailbox(Vector3(-13.6, 0, 27.0))
+
+	# City Center Workplaces & Shop (all clear of roads, with connecting paths)
+	_build_bakery(Vector3(-17, 0, -6.5))
+	_create_walkway(Vector3(-17, 0, -3.5), Vector3(-17, 0, -2.6))
+
+	_build_workshop(Vector3(17, 0, 7.5))
+	_create_walkway(Vector3(17, 0, 4.2), Vector3(17, 0, 2.6))
+
+	_build_general_store(Vector3(8.5, 0, -11.5))
+	_create_walkway(Vector3(5.5, 0, -11.5), Vector3(2.6, 0, -11.5))
 
 	# Town Services: Police Station & Hospital
-	_build_police_station(Vector3(-37, 0, -16))
-	_build_hospital(Vector3(38, 0, -16))
+	_build_police_station(Vector3(-37.5, 0, -14))
+	_create_walkway(Vector3(-33.5, 0, -14), Vector3(-30.1, 0, -14))
+
+	_build_hospital(Vector3(38.5, 0, -14))
+	_create_walkway(Vector3(34.0, 0, -14), Vector3(30.1, 0, -14))
 
 	# Willow Park & Willow Lake
-	_build_park(Vector3(15, 0, 16))
-	_build_lake(Vector3(41, 0, 28))
+	_build_park(Vector3(15, 0, 21.5))
+	_build_lake(Vector3(42, 0, 29))
+
+	# Streetlights along paths (varied, non-repetitive placement), tree biomes, bushes, and grass
+	_build_path_streetlights()
+	_build_biomes_and_foliage()
 
 
 func _build_highway(pos: Vector3) -> void:
@@ -247,11 +279,15 @@ func _build_town_square() -> void:
 	_create_visual_box_mat("FountainPillar", Vector3(0, 1.0, 0), Vector3(0.7, 1.2, 0.7), _mat_stone)
 	_create_visual_box_mat("FountainTop", Vector3(0, 1.65, 0), Vector3(1.3, 0.2, 1.3), _mat_stone)
 
-	# Four corner lampposts & benches
-	for corner in [Vector2(-4.8, -4.8), Vector2(4.8, -4.8), Vector2(-4.8, 4.8), Vector2(4.8, 4.8)]:
-		_create_lamppost(Vector3(corner.x, 0, corner.y))
+	# Four corner lampposts, benches & planter boxes
+	_create_lamppost(Vector3(-4.8, 0, -4.8), PI * 0.25)
+	_create_lamppost(Vector3(4.8, 0, -4.8), -PI * 0.25)
+	_create_lamppost(Vector3(-4.8, 0, 4.8), PI * 0.75)
+	_create_lamppost(Vector3(4.8, 0, 4.8), -PI * 0.75)
 	_create_bench(Vector3(0, 0, 3.6), 0.0)
 	_create_bench(Vector3(0, 0, -3.6), PI)
+	_create_bush(Vector3(-3.8, 0, 0), 0.7, Color(0.18, 0.45, 0.22))
+	_create_bush(Vector3(3.8, 0, 0), 0.7, Color(0.18, 0.45, 0.22))
 	_add_location_label("Town Square", Vector3(0, 2.8, 0))
 
 
@@ -273,9 +309,11 @@ func _build_cottage(label_text: String, pos: Vector3, wall_col: Color, roof_col:
 	_add_window(root, Vector3(-2.63, 1.6, 0), Vector2(0.9, 0.9), PI * 0.5)
 	_add_window(root, Vector3(2.63, 1.6, 0), Vector2(0.9, 0.9), PI * 0.5)
 
-	# Small front fence
+	# Small front fence & flanking bushes
 	_add_local_visual_box(root, Vector3(-1.8, 0.4, 3.2), Vector3(1.6, 0.6, 0.12), _mat_wood)
 	_add_local_visual_box(root, Vector3(1.8, 0.4, 3.2), Vector3(1.6, 0.6, 0.12), _mat_wood)
+	_create_bush(pos + Vector3(-2.6, 0, 0).rotated(Vector3.UP, rot_y) + Vector3(0, 0, 3.0).rotated(Vector3.UP, rot_y), 0.65, Color(0.18, 0.46, 0.22))
+	_create_bush(pos + Vector3(2.6, 0, 0).rotated(Vector3.UP, rot_y) + Vector3(0, 0, 3.0).rotated(Vector3.UP, rot_y), 0.65, Color(0.20, 0.50, 0.24))
 
 	_add_location_label(label_text, pos + Vector3(0, 5.4, 0))
 
@@ -307,7 +345,7 @@ func _build_villa(label_text: String, pos: Vector3) -> void:
 
 
 func _build_bakery(pos: Vector3) -> void:
-	var root := _make_building_root("TownBakery", pos, PI * 0.5)
+	var root := _make_building_root("TownBakery", pos, 0.0)
 	var cream_mat := Mats.make_textured_material(Color(0.94, 0.84, 0.68), 0.85, 0.0, 0.09, 1.4)
 	var brick_mat := Mats.make_textured_material(Color(0.68, 0.32, 0.22), 0.88, 0.0, 0.15, 2.0)
 
@@ -342,11 +380,26 @@ func _build_bakery(pos: Vector3) -> void:
 	loaf.rotation.x = PI * 0.5
 	root.add_child(loaf)
 
+	# Outdoor bakery cafe patio with table & umbrella
+	_add_local_visual_box(root, Vector3(4.2, 0.03, 1.8), Vector3(2.8, 0.04, 2.8), _mat_stone)
+	_add_local_visual_box(root, Vector3(4.2, 0.45, 1.8), Vector3(0.9, 0.9, 0.9), _mat_wood)
+	var umbrella_mat := Mats.make_flat_material(Color(0.86, 0.28, 0.24), 0.7)
+	var umb := MeshInstance3D.new()
+	var cone := CylinderMesh.new()
+	cone.top_radius = 0.05
+	cone.bottom_radius = 1.1
+	cone.height = 0.5
+	umb.mesh = cone
+	umb.set_surface_override_material(0, umbrella_mat)
+	umb.position = Vector3(4.2, 2.1, 1.8)
+	root.add_child(umb)
+	_add_local_visual_box(root, Vector3(4.2, 1.3, 1.8), Vector3(0.08, 1.6, 0.08), _mat_iron)
+
 	_add_location_label("Town Bakery", pos + Vector3(0, 5.6, 0))
 
 
 func _build_workshop(pos: Vector3) -> void:
-	var root := _make_building_root("CraftsmanWorkshop", pos, -PI * 0.5)
+	var root := _make_building_root("CraftsmanWorkshop", pos, PI)
 	var stone_wall := Mats.make_textured_material(Color(0.46, 0.44, 0.43), 0.90, 0.0, 0.12, 2.2)
 	var slate_roof := Mats.make_textured_material(Color(0.24, 0.26, 0.30), 0.78, 0.15, 0.14, 1.8)
 
@@ -369,7 +422,7 @@ func _build_workshop(pos: Vector3) -> void:
 
 
 func _build_general_store(pos: Vector3) -> void:
-	var root := _make_building_root("GeneralStore", pos, 0.0)
+	var root := _make_building_root("GeneralStore", pos, -PI * 0.5)
 	var teal_mat := Mats.make_textured_material(Color(0.32, 0.58, 0.56), 0.85, 0.0, 0.10, 1.4)
 	var roof_mat := Mats.make_textured_material(Color(0.22, 0.30, 0.34), 0.82, 0.0, 0.12, 1.6)
 
@@ -402,15 +455,125 @@ func _build_park(pos: Vector3) -> void:
 		Vector3(-3.8, 0, 4.0),
 		Vector3(4.0, 0, 4.2),
 	]:
-		_create_tree(pos + tree_offset)
+		_create_birch_tree(pos + tree_offset, 1.0)
 
-	# Flowerbeds
+	# Flowerbeds & park bushes
 	for fb_offset in [Vector3(-2.0, 0, -1.5), Vector3(2.0, 0, 1.5)]:
 		_create_flowerbed(pos + fb_offset)
+	_create_bush(pos + Vector3(-5.0, 0, 0.5), 0.85, Color(0.18, 0.48, 0.22))
+	_create_bush(pos + Vector3(5.0, 0, -1.0), 0.8, Color(0.22, 0.52, 0.24))
 
 	_create_bench(pos + Vector3(1.8, 0, 0), -PI * 0.5)
-	_create_lamppost(pos + Vector3(-1.8, 0, 0))
+	_create_lamppost(pos + Vector3(-1.8, 0, 0), PI * 0.5)
 	_add_location_label("Willow Park", pos + Vector3(0, 3.8, 0))
+
+
+func _build_crosswalks() -> void:
+	var cw_mat := Mats.make_flat_material(Color(0.90, 0.90, 0.88), 0.8)
+	for offset in [-1.6, -0.8, 0.0, 0.8, 1.6]:
+		_create_visual_box_mat("CW_N_%s" % offset, Vector3(offset, 0.042, -6.5), Vector3(0.38, 0.01, 1.4), cw_mat)
+		_create_visual_box_mat("CW_S_%s" % offset, Vector3(offset, 0.042, 6.5), Vector3(0.38, 0.01, 1.4), cw_mat)
+		_create_visual_box_mat("CW_W_%s" % offset, Vector3(-6.5, 0.042, offset), Vector3(1.4, 0.01, 0.38), cw_mat)
+		_create_visual_box_mat("CW_E_%s" % offset, Vector3(6.5, 0.042, offset), Vector3(1.4, 0.01, 0.38), cw_mat)
+
+
+func _create_walkway(from_pos: Vector3, to_pos: Vector3) -> void:
+	var diff := to_pos - from_pos
+	var length := Vector2(diff.x, diff.z).length()
+	if length < 0.2:
+		return
+	var mid := (from_pos + to_pos) * 0.5
+	var angle := atan2(diff.x, diff.z)
+	var path := MeshInstance3D.new()
+	var box := BoxMesh.new()
+	box.size = Vector3(1.5, 0.03, length + 0.4)
+	path.mesh = box
+	path.set_surface_override_material(0, _mat_stone)
+	path.position = Vector3(mid.x, 0.018, mid.z)
+	path.rotation.y = angle
+	_nav_region.add_child(path)
+
+
+func _create_mailbox(pos: Vector3) -> void:
+	_create_static_box_mat("MailboxPost", pos + Vector3(0, 0.45, 0), Vector3(0.14, 0.9, 0.14), _mat_dark_wood)
+	var box_mat := Mats.make_flat_material(Color(0.20, 0.36, 0.62), 0.5, 0.2)
+	_create_visual_box_mat("MailboxBox", pos + Vector3(0, 0.95, 0), Vector3(0.28, 0.24, 0.42), box_mat)
+
+
+func _build_path_streetlights() -> void:
+	# Varied, non-repetitive streetlight placement along avenues, neighborhood, and lake
+	var lamps := [
+		[Vector3(3.1, 0, -14.0), -PI * 0.5],
+		[Vector3(-3.1, 0, -29.0), PI * 0.5],
+		[Vector3(3.1, 0, -39.0), -PI * 0.5],
+		[Vector3(-3.1, 0, 11.5), PI * 0.5],
+		[Vector3(3.1, 0, 22.0), -PI * 0.5],
+		[Vector3(-12.5, 0, -3.1), 0.0],
+		[Vector3(-23.5, 0, 3.1), PI],
+		[Vector3(12.5, 0, 3.1), PI],
+		[Vector3(23.5, 0, -3.1), 0.0],
+		[Vector3(-25.4, 0, -12.0), -PI * 0.5],
+		[Vector3(-25.4, 0, 16.0), -PI * 0.5],
+		[Vector3(-25.4, 0, 29.0), -PI * 0.5],
+		[Vector3(25.4, 0, -11.0), PI * 0.5],
+		[Vector3(29.5, 0, 23.0), -PI * 0.5],
+		[Vector3(-10.0, 0, 21.4), 0.0],
+	]
+	for item in lamps:
+		_create_lamppost(item[0], item[1])
+
+
+func _build_biomes_and_foliage() -> void:
+	# 1. Northern / Northeastern Spruce & Pine Biome
+	var spruce_spots := [
+		Vector3(-48, 0, -34), Vector3(-42, 0, -38), Vector3(-34, 0, -35), Vector3(-24, 0, -37),
+		Vector3(-12, 0, -36), Vector3(11, 0, -36), Vector3(22, 0, -38), Vector3(32, 0, -34),
+		Vector3(44, 0, -36), Vector3(52, 0, -32), Vector3(50, 0, -22), Vector3(53, 0, -10),
+		Vector3(-50, 0, -22), Vector3(-52, 0, -8),
+	]
+	for i in range(spruce_spots.size()):
+		var scale_f := 0.9 + float(i % 3) * 0.22
+		_create_spruce_tree(spruce_spots[i], scale_f)
+
+	# 2. Southeastern Birch Grove (near Willow Lake & Willow Park)
+	var birch_spots := [
+		Vector3(26, 0, 34), Vector3(34, 0, 41), Vector3(44, 0, 42), Vector3(54, 0, 36),
+		Vector3(55, 0, 22), Vector3(52, 0, 12), Vector3(35, 0, 12), Vector3(22, 0, 31),
+	]
+	for i in range(birch_spots.size()):
+		_create_birch_tree(birch_spots[i], 0.95 + float(i % 2) * 0.2)
+
+	# 3. Neighborhood & Western Oak Trees
+	var oak_spots := [
+		Vector3(-22, 0, -16), Vector3(-46, 0, 4), Vector3(-47, 0, 22), Vector3(-45, 0, 36),
+		Vector3(-24, 0, 36), Vector3(-6, 0, 36), Vector3(8, 0, 35), Vector3(-8, 0, 16),
+		Vector3(14, 0, -6), Vector3(24, 0, -16),
+	]
+	for i in range(oak_spots.size()):
+		_create_oak_tree(oak_spots[i], 0.95 + float(i % 3) * 0.15)
+
+	# 4. Bushes around services, lake shore, and neighborhood corners
+	var bush_spots := [
+		Vector3(-33.5, 0, -18.0), Vector3(-33.5, 0, -10.0), Vector3(34.5, 0, -18.5),
+		Vector3(34.5, 0, -9.5), Vector3(29.5, 0, 31.5), Vector3(31.5, 0, 19.5),
+		Vector3(-19.5, 0, 13.0), Vector3(-11.0, 0, 13.0), Vector3(-21.5, 0, -6.5),
+		Vector3(21.5, 0, 7.5), Vector3(12.5, 0, -11.5),
+	]
+	for i in range(bush_spots.size()):
+		var col := Color(0.16, 0.45, 0.20) if i % 2 == 0 else Color(0.22, 0.50, 0.24)
+		_create_bush(bush_spots[i], 0.75 + float(i % 2) * 0.2, col)
+
+	# 5. Grass tufts scattered across open lawns
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 42024
+	for _g in range(55):
+		var gx := rng.randf_range(-52.0, 52.0)
+		var gz := rng.randf_range(-40.0, 42.0)
+		if absf(gx) < 5.0 or absf(gz) < 5.0 or (gx > 28.0 and gz > 16.0):
+			continue
+		if absf(gx + 28.0) < 4.5 or absf(gx - 28.0) < 4.5 or absf(gz + 24.0) < 4.5 or absf(gz - 24.0) < 4.5:
+			continue
+		_create_grass_tuft(Vector3(gx, 0, gz))
 
 
 func _create_flowerbed(pos: Vector3) -> void:
@@ -421,18 +584,93 @@ func _create_flowerbed(pos: Vector3) -> void:
 		_create_visual_box_mat("Flower_%d" % i, pos + Vector3(-0.5 + i * 0.5, 0.35, 0), Vector3(0.32, 0.18, 0.32), f_mat)
 
 
-func _create_tree(pos: Vector3) -> void:
-	_create_static_box_mat("TreeTrunk", pos + Vector3(0, 1.1, 0), Vector3(0.5, 2.2, 0.5), _mat_dark_wood)
-	var leaf_mat := Mats.make_textured_material(Color(0.16, 0.48, 0.20), 0.9, 0.0, 0.14, 1.2)
-	for offset in [Vector3(0, 2.8, 0), Vector3(-0.6, 2.4, 0.4), Vector3(0.6, 2.5, -0.3)]:
+func _create_oak_tree(pos: Vector3, scale_f: float = 1.0) -> void:
+	var root := _make_prop_root(pos, scale_f)
+	_add_local_static_box(root, Vector3(0, 1.15, 0), Vector3(0.52, 2.3, 0.52), _mat_dark_wood)
+	var leaf_mat := Mats.make_textured_material(Color(0.16, 0.46, 0.20), 0.9, 0.0, 0.14, 1.2)
+	for offset in [Vector3(0, 2.9, 0), Vector3(-0.65, 2.45, 0.45), Vector3(0.65, 2.55, -0.35)]:
 		var foliage := MeshInstance3D.new()
 		var sphere := SphereMesh.new()
-		sphere.radius = 1.15
+		sphere.radius = 1.2
 		sphere.height = 2.1
 		foliage.mesh = sphere
 		foliage.set_surface_override_material(0, leaf_mat)
-		foliage.position = pos + offset
-		_nav_region.add_child(foliage)
+		foliage.position = offset
+		root.add_child(foliage)
+
+
+func _create_birch_tree(pos: Vector3, scale_f: float = 1.0) -> void:
+	var root := _make_prop_root(pos, scale_f)
+	var birch_bark := Mats.make_textured_material(Color(0.88, 0.87, 0.84), 0.86, 0.0, 0.22, 1.0)
+	_add_local_static_box(root, Vector3(0, 1.35, 0), Vector3(0.34, 2.7, 0.34), birch_bark)
+	for band_y in [0.7, 1.4, 2.0]:
+		_add_local_visual_box(root, Vector3(0, band_y, 0), Vector3(0.36, 0.10, 0.36), _mat_dark_wood)
+	var birch_leaf := Mats.make_textured_material(Color(0.34, 0.62, 0.24), 0.88, 0.0, 0.16, 1.0)
+	for offset in [Vector3(0, 3.1, 0), Vector3(-0.5, 2.7, -0.35), Vector3(0.55, 2.8, 0.35)]:
+		var foliage := MeshInstance3D.new()
+		var sphere := SphereMesh.new()
+		sphere.radius = 0.95
+		sphere.height = 1.9
+		foliage.mesh = sphere
+		foliage.set_surface_override_material(0, birch_leaf)
+		foliage.position = offset
+		root.add_child(foliage)
+
+
+func _create_spruce_tree(pos: Vector3, scale_f: float = 1.0) -> void:
+	var root := _make_prop_root(pos, scale_f)
+	_add_local_static_box(root, Vector3(0, 0.9, 0), Vector3(0.42, 1.8, 0.42), _mat_dark_wood)
+	var pine_mat := Mats.make_textured_material(Color(0.11, 0.33, 0.19), 0.92, 0.0, 0.16, 1.2)
+	var tiers := [
+		[Vector3(0, 2.0, 0), 1.45, 1.5],
+		[Vector3(0, 2.9, 0), 1.10, 1.4],
+		[Vector3(0, 3.7, 0), 0.72, 1.3],
+	]
+	for t in tiers:
+		var cone := MeshInstance3D.new()
+		var mesh := CylinderMesh.new()
+		mesh.top_radius = 0.02
+		mesh.bottom_radius = t[1]
+		mesh.height = t[2]
+		cone.mesh = mesh
+		cone.set_surface_override_material(0, pine_mat)
+		cone.position = t[0]
+		root.add_child(cone)
+
+
+func _create_bush(pos: Vector3, scale_f: float, color: Color) -> void:
+	var root := _make_prop_root(pos, scale_f)
+	var bush_mat := Mats.make_textured_material(color, 0.92, 0.0, 0.18, 1.0)
+	for offset in [Vector3(0, 0.35, 0), Vector3(-0.3, 0.28, 0.18), Vector3(0.28, 0.26, -0.15)]:
+		var bush := MeshInstance3D.new()
+		var sphere := SphereMesh.new()
+		sphere.radius = 0.42
+		sphere.height = 0.72
+		bush.mesh = sphere
+		bush.set_surface_override_material(0, bush_mat)
+		bush.position = offset
+		root.add_child(bush)
+
+
+func _create_grass_tuft(pos: Vector3) -> void:
+	var grass_mat := Mats.make_flat_material(Color(0.26, 0.54, 0.24), 0.9)
+	for rot_y in [0.2, 1.2, 2.3]:
+		var blade := MeshInstance3D.new()
+		var box := BoxMesh.new()
+		box.size = Vector3(0.08, 0.32, 0.04)
+		blade.mesh = box
+		blade.set_surface_override_material(0, grass_mat)
+		blade.position = pos + Vector3(sin(rot_y) * 0.1, 0.15, cos(rot_y) * 0.1)
+		blade.rotation = Vector3(0.2, rot_y, 0.12)
+		_nav_region.add_child(blade)
+
+
+func _make_prop_root(pos: Vector3, scale_f: float) -> Node3D:
+	var root := Node3D.new()
+	root.position = pos
+	root.scale = Vector3(scale_f, scale_f, scale_f)
+	_nav_region.add_child(root)
+	return root
 
 
 func _create_bench(pos: Vector3, rot_y: float) -> void:
@@ -450,16 +688,23 @@ func _create_bench(pos: Vector3, rot_y: float) -> void:
 	_nav_region.add_child(bench)
 
 
-func _create_lamppost(pos: Vector3) -> void:
-	_create_static_box_mat("LampPole", pos + Vector3(0, 1.7, 0), Vector3(0.22, 3.4, 0.22), _mat_iron)
-	var bulb_mat := Mats.make_flat_material(Color(1.0, 0.90, 0.65), 0.2, 0.0, 1.2)
-	_create_visual_box_mat("LampHead", pos + Vector3(0, 3.5, 0), Vector3(0.45, 0.45, 0.45), bulb_mat)
+func _create_lamppost(pos: Vector3, rot_y: float = 0.0) -> void:
+	var root := _make_building_root("StreetLamp", pos, rot_y)
+	# Stepped base + tapered pole + cantilevered arm + lantern housing + glowing bulb
+	_add_local_static_box(root, Vector3(0, 0.18, 0), Vector3(0.42, 0.36, 0.42), _mat_stone)
+	_add_local_visual_box(root, Vector3(0, 1.9, 0), Vector3(0.16, 3.3, 0.16), _mat_iron)
+	_add_local_visual_box(root, Vector3(0, 3.55, 0.32), Vector3(0.12, 0.12, 0.75), _mat_iron)
+	_add_local_visual_box(root, Vector3(0, 3.52, 0.65), Vector3(0.42, 0.10, 0.42), _mat_iron)
+
+	var bulb_mat := Mats.make_flat_material(Color(1.0, 0.90, 0.62), 0.2, 0.0, 1.3)
+	_add_local_visual_box(root, Vector3(0, 3.34, 0.65), Vector3(0.28, 0.28, 0.28), bulb_mat)
+
 	var light := OmniLight3D.new()
-	light.position = pos + Vector3(0, 3.4, 0)
-	light.light_color = Color(1.0, 0.86, 0.60)
-	light.omni_range = 10.0
+	light.position = Vector3(0, 3.2, 0.65)
+	light.light_color = Color(1.0, 0.86, 0.58)
+	light.omni_range = 10.5
 	light.light_energy = 0.0
-	_nav_region.add_child(light)
+	root.add_child(light)
 	_lamp_lights.append(light)
 
 
