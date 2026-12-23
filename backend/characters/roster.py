@@ -61,6 +61,30 @@ def create_default_locations() -> list[LocationInfo]:
             category="park",
             position=Vec3(x=14.0, y=0.0, z=15.0),
         ),
+        LocationInfo(
+            id="police_station",
+            name="Police Station",
+            category="service",
+            position=Vec3(x=-34.0, y=0.0, z=-16.0),
+        ),
+        LocationInfo(
+            id="hospital",
+            name="Town Hospital",
+            category="service",
+            position=Vec3(x=34.0, y=0.0, z=-16.0),
+        ),
+        LocationInfo(
+            id="lake",
+            name="Willow Lake Pier",
+            category="park",
+            position=Vec3(x=30.0, y=0.0, z=26.0),
+        ),
+        LocationInfo(
+            id="west_bungalow",
+            name="West Bungalow",
+            category="house",
+            position=Vec3(x=-34.0, y=0.0, z=16.0),
+        ),
     ]
 
 

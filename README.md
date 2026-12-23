@@ -116,3 +116,16 @@ Open `godot-game/project.godot` in Godot 4.3+ (tested on **Godot 4.8**) and pres
   - **General Store**: False-front teal shopfront, awning, display windows, and goods crates outside.
   - **Town Square & Willow Park**: Multi-tiered fountain, dashed road markings, flowerbeds, layered trees, benches, and night-glowing streetlamps.
 - Upgraded `Inhabitant.gd` with hair, eyes, belts, hands, shoes, and occupation accessories (baker hat/apron, blacksmith leather apron, gardener straw hat, shopkeeper vest, chronicler beret/satchel).
+
+### Map Expansion, Scrollable Inspector & Fixes
+- **Expanded 3D Map (`130 × 130`)** (`godot-game/environments/TownWorld.gd`, `backend/characters/roster.py`):
+  - **City Center & Road Network**: Expanded main avenues, added neighborhood and service loop roads, and increased camera pan/zoom bounds (`-58..58`, max zoom `72`) in `CameraController.gd`.
+  - **Northern 4-Lane Highway**: Dual carriageways, central median barrier, yellow/white lane markings, metal guardrails, and an avenue connection (ready for vehicles).
+  - **Town Services**: Added **Police Station** (civic columns, blue roof light bar, patrol parking bay) and **Town Hospital** (multi-story white building, Red Cross facade/roof emblems, ambulance bay).
+  - **Willow Lake**: Added sandy/stone shoreline, water basin with collision, and a wooden pier (`lake`).
+  - **Expanded Neighborhood**: Added **West Bungalow**, **Maple House**, and **Oak Residence** along the neighborhood loop road (12 total locations).
+- **Scrollable Character Inspector** (`godot-game/scenes/Main.tscn`, `godot-game/ui/WorldHUD.gd`):
+  - Wrapped the left panel in a `ScrollContainer` for mouse-wheel scrolling and added **Interests**, **Skills**, **Short-term Goal**, and **Long-term Goal** fields.
+- **Warning & Error Fixes**:
+  - Fixed integer division warning in `WorldHUD.gd` and aligned `NavigationMesh` `cell_size`/`cell_height` (`0.25`) with `agent_radius`/`agent_height` in `TownWorld.gd` for 0-warning headless and editor runs.
+

@@ -1,9 +1,9 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene format=3 uid="uid://j1h6cxqsfoop"]
 
-[ext_resource type="Script" path="res://scripts/BackendClient.gd" id="1_backend"]
-[ext_resource type="Script" path="res://environments/TownWorld.gd" id="2_town"]
-[ext_resource type="Script" path="res://scripts/CameraController.gd" id="3_cam"]
-[ext_resource type="Script" path="res://ui/WorldHUD.gd" id="4_hud"]
+[ext_resource type="Script" uid="uid://64f01wbwhmq0" path="res://scripts/BackendClient.gd" id="1_backend"]
+[ext_resource type="Script" uid="uid://buc0fq1yt1xui" path="res://environments/TownWorld.gd" id="2_town"]
+[ext_resource type="Script" uid="uid://nsfy6egjjr23" path="res://scripts/CameraController.gd" id="3_cam"]
+[ext_resource type="Script" uid="uid://cdbjnc5osw86d" path="res://ui/WorldHUD.gd" id="4_hud"]
 
 [sub_resource type="Environment" id="Environment_world"]
 background_mode = 1
@@ -12,33 +12,33 @@ ambient_light_source = 2
 ambient_light_color = Color(0.75, 0.8, 0.9, 1)
 ambient_light_energy = 0.85
 
-[node name="Main" type="Node3D"]
+[node name="Main" type="Node3D" unique_id=861258043]
 
-[node name="BackendClient" type="Node" parent="."]
+[node name="BackendClient" type="Node" parent="." unique_id=1402530212]
 script = ExtResource("1_backend")
 
-[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1796666701]
 environment = SubResource("Environment_world")
 
-[node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=1659087659]
 transform = Transform3D(0.866025, -0.353553, 0.353553, 0, 0.707107, 0.707107, -0.5, -0.612372, 0.612372, 0, 18, 0)
 shadow_enabled = true
 
-[node name="CameraRig" type="Node3D" parent="."]
+[node name="CameraRig" type="Node3D" parent="." unique_id=1119231290]
 script = ExtResource("3_cam")
 
-[node name="Camera3D" type="Camera3D" parent="CameraRig"]
+[node name="Camera3D" type="Camera3D" parent="CameraRig" unique_id=8129766]
 transform = Transform3D(1, 0, 0, 0, 0.707107, 0.707107, 0, -0.707107, 0.707107, 0, 16, 17)
 
-[node name="TownWorld" type="Node3D" parent="."]
+[node name="TownWorld" type="Node3D" parent="." unique_id=1549274023]
 script = ExtResource("2_town")
 backend_client_path = NodePath("../BackendClient")
 sun_light_path = NodePath("../DirectionalLight3D")
 world_env_path = NodePath("../WorldEnvironment")
 
-[node name="UI" type="CanvasLayer" parent="."]
+[node name="UI" type="CanvasLayer" parent="." unique_id=2141344832]
 
-[node name="WorldHUD" type="Control" parent="UI"]
+[node name="WorldHUD" type="Control" parent="UI" unique_id=2104109351]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -50,7 +50,7 @@ script = ExtResource("4_hud")
 backend_client_path = NodePath("../../BackendClient")
 town_world_path = NodePath("../../TownWorld")
 
-[node name="TopBar" type="PanelContainer" parent="UI/WorldHUD"]
+[node name="TopBar" type="PanelContainer" parent="UI/WorldHUD" unique_id=1220997688]
 layout_mode = 1
 anchors_preset = 10
 anchor_right = 1.0
@@ -60,207 +60,232 @@ offset_right = -12.0
 offset_bottom = 58.0
 grow_horizontal = 2
 
-[node name="TopMargin" type="MarginContainer" parent="UI/WorldHUD/TopBar"]
+[node name="TopMargin" type="MarginContainer" parent="UI/WorldHUD/TopBar" unique_id=751230918]
 layout_mode = 2
 theme_override_constants/margin_left = 12
 theme_override_constants/margin_top = 6
 theme_override_constants/margin_right = 12
 theme_override_constants/margin_bottom = 6
 
-[node name="TopHBox" type="HBoxContainer" parent="UI/WorldHUD/TopBar/TopMargin"]
+[node name="TopHBox" type="HBoxContainer" parent="UI/WorldHUD/TopBar/TopMargin" unique_id=2143244465]
 layout_mode = 2
 theme_override_constants/separation = 12
 
-[node name="TitleLabel" type="Label" parent="UI/WorldHUD/TopBar/TopMargin/TopHBox"]
+[node name="TitleLabel" type="Label" parent="UI/WorldHUD/TopBar/TopMargin/TopHBox" unique_id=1000698378]
 layout_mode = 2
 text = "AUTONOMOUS AI WORLD"
 
-[node name="ClockLabel" type="Label" parent="UI/WorldHUD/TopBar/TopMargin/TopHBox"]
+[node name="ClockLabel" type="Label" parent="UI/WorldHUD/TopBar/TopMargin/TopHBox" unique_id=846643609]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 text = "Day 1  —  08:00  (1x)"
 horizontal_alignment = 1
 
-[node name="PauseButton" type="Button" parent="UI/WorldHUD/TopBar/TopMargin/TopHBox"]
+[node name="PauseButton" type="Button" parent="UI/WorldHUD/TopBar/TopMargin/TopHBox" unique_id=1185517281]
 unique_name_in_owner = true
 layout_mode = 2
 text = "Pause"
 
-[node name="Speed1xButton" type="Button" parent="UI/WorldHUD/TopBar/TopMargin/TopHBox"]
+[node name="Speed1xButton" type="Button" parent="UI/WorldHUD/TopBar/TopMargin/TopHBox" unique_id=962600088]
 unique_name_in_owner = true
 layout_mode = 2
 text = "1x"
 
-[node name="Speed2xButton" type="Button" parent="UI/WorldHUD/TopBar/TopMargin/TopHBox"]
+[node name="Speed2xButton" type="Button" parent="UI/WorldHUD/TopBar/TopMargin/TopHBox" unique_id=7448307]
 unique_name_in_owner = true
 layout_mode = 2
 text = "2x"
 
-[node name="Speed4xButton" type="Button" parent="UI/WorldHUD/TopBar/TopMargin/TopHBox"]
+[node name="Speed4xButton" type="Button" parent="UI/WorldHUD/TopBar/TopMargin/TopHBox" unique_id=2133165517]
 unique_name_in_owner = true
 layout_mode = 2
 text = "4x"
 
-[node name="AIToggleButton" type="Button" parent="UI/WorldHUD/TopBar/TopMargin/TopHBox"]
+[node name="AIToggleButton" type="Button" parent="UI/WorldHUD/TopBar/TopMargin/TopHBox" unique_id=2051317261]
 unique_name_in_owner = true
 layout_mode = 2
 text = "AI System Status"
 
-[node name="LeftPanel" type="PanelContainer" parent="UI/WorldHUD"]
+[node name="LeftPanel" type="PanelContainer" parent="UI/WorldHUD" unique_id=1390066387]
 layout_mode = 1
 offset_left = 12.0
 offset_top = 70.0
-offset_right = 330.0
+offset_right = 338.0
 offset_bottom = 665.0
 
-[node name="LeftMargin" type="MarginContainer" parent="UI/WorldHUD/LeftPanel"]
+[node name="LeftMargin" type="MarginContainer" parent="UI/WorldHUD/LeftPanel" unique_id=1162176267]
 layout_mode = 2
-theme_override_constants/margin_left = 12
-theme_override_constants/margin_top = 12
-theme_override_constants/margin_right = 12
-theme_override_constants/margin_bottom = 12
+theme_override_constants/margin_left = 10
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 10
+theme_override_constants/margin_bottom = 10
 
-[node name="LeftVBox" type="VBoxContainer" parent="UI/WorldHUD/LeftPanel/LeftMargin"]
+[node name="LeftScroll" type="ScrollContainer" parent="UI/WorldHUD/LeftPanel/LeftMargin"]
 layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="LeftVBox" type="VBoxContainer" parent="UI/WorldHUD/LeftPanel/LeftMargin/LeftScroll" unique_id=1441287202]
+layout_mode = 2
+size_flags_horizontal = 3
 theme_override_constants/separation = 8
 
-[node name="RosterHeader" type="Label" parent="UI/WorldHUD/LeftPanel/LeftMargin/LeftVBox"]
+[node name="RosterHeader" type="Label" parent="UI/WorldHUD/LeftPanel/LeftMargin/LeftScroll/LeftVBox" unique_id=1378901859]
 layout_mode = 2
 text = "INHABITANTS (Click in 3D or below)"
 
-[node name="RosterButtons" type="VBoxContainer" parent="UI/WorldHUD/LeftPanel/LeftMargin/LeftVBox"]
+[node name="RosterButtons" type="VBoxContainer" parent="UI/WorldHUD/LeftPanel/LeftMargin/LeftScroll/LeftVBox" unique_id=338977938]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_constants/separation = 4
 
-[node name="Sep" type="HSeparator" parent="UI/WorldHUD/LeftPanel/LeftMargin/LeftVBox"]
+[node name="Sep" type="HSeparator" parent="UI/WorldHUD/LeftPanel/LeftMargin/LeftScroll/LeftVBox" unique_id=56519100]
 layout_mode = 2
 
-[node name="InspectorHeader" type="Label" parent="UI/WorldHUD/LeftPanel/LeftMargin/LeftVBox"]
+[node name="InspectorHeader" type="Label" parent="UI/WorldHUD/LeftPanel/LeftMargin/LeftScroll/LeftVBox" unique_id=217941752]
 layout_mode = 2
 text = "CHARACTER INSPECTOR"
 
-[node name="InspectorName" type="Label" parent="UI/WorldHUD/LeftPanel/LeftMargin/LeftVBox"]
+[node name="InspectorName" type="Label" parent="UI/WorldHUD/LeftPanel/LeftMargin/LeftScroll/LeftVBox" unique_id=1071254206]
 unique_name_in_owner = true
 layout_mode = 2
 text = "Select an inhabitant"
 
-[node name="InspectorRole" type="Label" parent="UI/WorldHUD/LeftPanel/LeftMargin/LeftVBox"]
+[node name="InspectorRole" type="Label" parent="UI/WorldHUD/LeftPanel/LeftMargin/LeftScroll/LeftVBox" unique_id=1417677281]
 unique_name_in_owner = true
 layout_mode = 2
 text = "Occupation: -"
 
-[node name="InspectorPersonality" type="Label" parent="UI/WorldHUD/LeftPanel/LeftMargin/LeftVBox"]
+[node name="InspectorPersonality" type="Label" parent="UI/WorldHUD/LeftPanel/LeftMargin/LeftScroll/LeftVBox" unique_id=318261277]
 unique_name_in_owner = true
 layout_mode = 2
 text = "Personality: -"
 autowrap_mode = 3
 
-[node name="InspectorGoals" type="Label" parent="UI/WorldHUD/LeftPanel/LeftMargin/LeftVBox"]
+[node name="InspectorInterests" type="Label" parent="UI/WorldHUD/LeftPanel/LeftMargin/LeftScroll/LeftVBox"]
 unique_name_in_owner = true
 layout_mode = 2
-text = "Goal: -"
+text = "Interests: -"
 autowrap_mode = 3
 
-[node name="InspectorLocation" type="Label" parent="UI/WorldHUD/LeftPanel/LeftMargin/LeftVBox"]
+[node name="InspectorSkills" type="Label" parent="UI/WorldHUD/LeftPanel/LeftMargin/LeftScroll/LeftVBox"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Skills: -"
+autowrap_mode = 3
+
+[node name="InspectorGoals" type="Label" parent="UI/WorldHUD/LeftPanel/LeftMargin/LeftScroll/LeftVBox" unique_id=1767832026]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Short-term Goal: -"
+autowrap_mode = 3
+
+[node name="InspectorLongGoals" type="Label" parent="UI/WorldHUD/LeftPanel/LeftMargin/LeftScroll/LeftVBox"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Long-term Goal: -"
+autowrap_mode = 3
+
+[node name="InspectorLocation" type="Label" parent="UI/WorldHUD/LeftPanel/LeftMargin/LeftScroll/LeftVBox" unique_id=131487254]
 unique_name_in_owner = true
 layout_mode = 2
 text = "Location: -"
 
-[node name="InspectorTarget" type="Label" parent="UI/WorldHUD/LeftPanel/LeftMargin/LeftVBox"]
+[node name="InspectorTarget" type="Label" parent="UI/WorldHUD/LeftPanel/LeftMargin/LeftScroll/LeftVBox" unique_id=1858303874]
 unique_name_in_owner = true
 layout_mode = 2
 text = "Target: -"
 
-[node name="InspectorActivity" type="Label" parent="UI/WorldHUD/LeftPanel/LeftMargin/LeftVBox"]
+[node name="InspectorActivity" type="Label" parent="UI/WorldHUD/LeftPanel/LeftMargin/LeftScroll/LeftVBox" unique_id=2095708215]
 unique_name_in_owner = true
 layout_mode = 2
 text = "Activity: -"
 autowrap_mode = 3
 
-[node name="InspectorReason" type="Label" parent="UI/WorldHUD/LeftPanel/LeftMargin/LeftVBox"]
+[node name="InspectorReason" type="Label" parent="UI/WorldHUD/LeftPanel/LeftMargin/LeftScroll/LeftVBox" unique_id=1907198175]
 unique_name_in_owner = true
 layout_mode = 2
 text = "Reason: -"
 autowrap_mode = 3
 
-[node name="NeedsGrid" type="GridContainer" parent="UI/WorldHUD/LeftPanel/LeftMargin/LeftVBox"]
+[node name="NeedsGrid" type="GridContainer" parent="UI/WorldHUD/LeftPanel/LeftMargin/LeftScroll/LeftVBox" unique_id=1859491697]
 layout_mode = 2
 theme_override_constants/h_separation = 8
 theme_override_constants/v_separation = 4
 columns = 2
 
-[node name="HungerLbl" type="Label" parent="UI/WorldHUD/LeftPanel/LeftMargin/LeftVBox/NeedsGrid"]
+[node name="HungerLbl" type="Label" parent="UI/WorldHUD/LeftPanel/LeftMargin/LeftScroll/LeftVBox/NeedsGrid" unique_id=1951746077]
 layout_mode = 2
 text = "Hunger"
 
-[node name="HungerBar" type="ProgressBar" parent="UI/WorldHUD/LeftPanel/LeftMargin/LeftVBox/NeedsGrid"]
+[node name="HungerBar" type="ProgressBar" parent="UI/WorldHUD/LeftPanel/LeftMargin/LeftScroll/LeftVBox/NeedsGrid" unique_id=445072916]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(180, 18)
+custom_minimum_size = Vector2(165, 18)
 layout_mode = 2
 size_flags_horizontal = 3
 value = 80.0
 
-[node name="EnergyLbl" type="Label" parent="UI/WorldHUD/LeftPanel/LeftMargin/LeftVBox/NeedsGrid"]
+[node name="EnergyLbl" type="Label" parent="UI/WorldHUD/LeftPanel/LeftMargin/LeftScroll/LeftVBox/NeedsGrid" unique_id=800250015]
 layout_mode = 2
 text = "Energy"
 
-[node name="EnergyBar" type="ProgressBar" parent="UI/WorldHUD/LeftPanel/LeftMargin/LeftVBox/NeedsGrid"]
+[node name="EnergyBar" type="ProgressBar" parent="UI/WorldHUD/LeftPanel/LeftMargin/LeftScroll/LeftVBox/NeedsGrid" unique_id=354871880]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(180, 18)
+custom_minimum_size = Vector2(165, 18)
 layout_mode = 2
 size_flags_horizontal = 3
 value = 80.0
 
-[node name="SocialLbl" type="Label" parent="UI/WorldHUD/LeftPanel/LeftMargin/LeftVBox/NeedsGrid"]
+[node name="SocialLbl" type="Label" parent="UI/WorldHUD/LeftPanel/LeftMargin/LeftScroll/LeftVBox/NeedsGrid" unique_id=1454427195]
 layout_mode = 2
 text = "Social"
 
-[node name="SocialBar" type="ProgressBar" parent="UI/WorldHUD/LeftPanel/LeftMargin/LeftVBox/NeedsGrid"]
+[node name="SocialBar" type="ProgressBar" parent="UI/WorldHUD/LeftPanel/LeftMargin/LeftScroll/LeftVBox/NeedsGrid" unique_id=53234326]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(180, 18)
+custom_minimum_size = Vector2(165, 18)
 layout_mode = 2
 size_flags_horizontal = 3
 value = 70.0
 
-[node name="HappinessLbl" type="Label" parent="UI/WorldHUD/LeftPanel/LeftMargin/LeftVBox/NeedsGrid"]
+[node name="HappinessLbl" type="Label" parent="UI/WorldHUD/LeftPanel/LeftMargin/LeftScroll/LeftVBox/NeedsGrid" unique_id=208748825]
 layout_mode = 2
 text = "Happiness"
 
-[node name="HappinessBar" type="ProgressBar" parent="UI/WorldHUD/LeftPanel/LeftMargin/LeftVBox/NeedsGrid"]
+[node name="HappinessBar" type="ProgressBar" parent="UI/WorldHUD/LeftPanel/LeftMargin/LeftScroll/LeftVBox/NeedsGrid" unique_id=1220700204]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(180, 18)
+custom_minimum_size = Vector2(165, 18)
 layout_mode = 2
 size_flags_horizontal = 3
 value = 75.0
 
-[node name="ComfortLbl" type="Label" parent="UI/WorldHUD/LeftPanel/LeftMargin/LeftVBox/NeedsGrid"]
+[node name="ComfortLbl" type="Label" parent="UI/WorldHUD/LeftPanel/LeftMargin/LeftScroll/LeftVBox/NeedsGrid" unique_id=1957774184]
 layout_mode = 2
 text = "Comfort"
 
-[node name="ComfortBar" type="ProgressBar" parent="UI/WorldHUD/LeftPanel/LeftMargin/LeftVBox/NeedsGrid"]
+[node name="ComfortBar" type="ProgressBar" parent="UI/WorldHUD/LeftPanel/LeftMargin/LeftScroll/LeftVBox/NeedsGrid" unique_id=1673721287]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(180, 18)
+custom_minimum_size = Vector2(165, 18)
 layout_mode = 2
 size_flags_horizontal = 3
 value = 80.0
 
-[node name="MoveRow" type="HBoxContainer" parent="UI/WorldHUD/LeftPanel/LeftMargin/LeftVBox"]
+[node name="MoveRow" type="HBoxContainer" parent="UI/WorldHUD/LeftPanel/LeftMargin/LeftScroll/LeftVBox" unique_id=1170776824]
 layout_mode = 2
 theme_override_constants/separation = 6
 
-[node name="DestinationOption" type="OptionButton" parent="UI/WorldHUD/LeftPanel/LeftMargin/LeftVBox/MoveRow"]
+[node name="DestinationOption" type="OptionButton" parent="UI/WorldHUD/LeftPanel/LeftMargin/LeftScroll/LeftVBox/MoveRow" unique_id=1863964869]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="SendCharacterButton" type="Button" parent="UI/WorldHUD/LeftPanel/LeftMargin/LeftVBox/MoveRow"]
+[node name="SendCharacterButton" type="Button" parent="UI/WorldHUD/LeftPanel/LeftMargin/LeftScroll/LeftVBox/MoveRow" unique_id=535064957]
 unique_name_in_owner = true
 layout_mode = 2
 text = "Go"
 
-[node name="ControlsHint" type="Label" parent="UI/WorldHUD"]
+[node name="ControlsHint" type="Label" parent="UI/WorldHUD" unique_id=1326902282]
 layout_mode = 1
 anchors_preset = 2
 anchor_top = 1.0
@@ -272,7 +297,7 @@ offset_bottom = -10.0
 grow_vertical = 0
 text = "Camera: WASD/Arrows = Pan  |  Right-Drag or Q/E = Rotate  |  Wheel = Zoom"
 
-[node name="AIDrawer" type="PanelContainer" parent="UI/WorldHUD"]
+[node name="AIDrawer" type="PanelContainer" parent="UI/WorldHUD" unique_id=1369692916]
 unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = 1
@@ -284,109 +309,109 @@ offset_right = -12.0
 offset_bottom = 660.0
 grow_horizontal = 0
 
-[node name="AIMargin" type="MarginContainer" parent="UI/WorldHUD/AIDrawer"]
+[node name="AIMargin" type="MarginContainer" parent="UI/WorldHUD/AIDrawer" unique_id=56393641]
 layout_mode = 2
 theme_override_constants/margin_left = 14
 theme_override_constants/margin_top = 14
 theme_override_constants/margin_right = 14
 theme_override_constants/margin_bottom = 14
 
-[node name="AIVBox" type="VBoxContainer" parent="UI/WorldHUD/AIDrawer/AIMargin"]
+[node name="AIVBox" type="VBoxContainer" parent="UI/WorldHUD/AIDrawer/AIMargin" unique_id=655373154]
 layout_mode = 2
 theme_override_constants/separation = 8
 
-[node name="AITitle" type="Label" parent="UI/WorldHUD/AIDrawer/AIMargin/AIVBox"]
+[node name="AITitle" type="Label" parent="UI/WorldHUD/AIDrawer/AIMargin/AIVBox" unique_id=1621666779]
 layout_mode = 2
 text = "AI SYSTEM STATUS"
 
-[node name="Grid" type="GridContainer" parent="UI/WorldHUD/AIDrawer/AIMargin/AIVBox"]
+[node name="Grid" type="GridContainer" parent="UI/WorldHUD/AIDrawer/AIMargin/AIVBox" unique_id=1134488908]
 layout_mode = 2
 theme_override_constants/h_separation = 10
 theme_override_constants/v_separation = 4
 columns = 2
 
-[node name="BackendLabel" type="Label" parent="UI/WorldHUD/AIDrawer/AIMargin/AIVBox/Grid"]
+[node name="BackendLabel" type="Label" parent="UI/WorldHUD/AIDrawer/AIMargin/AIVBox/Grid" unique_id=928569227]
 layout_mode = 2
 text = "Backend:"
 
-[node name="BackendStatusValue" type="Label" parent="UI/WorldHUD/AIDrawer/AIMargin/AIVBox/Grid"]
+[node name="BackendStatusValue" type="Label" parent="UI/WorldHUD/AIDrawer/AIMargin/AIVBox/Grid" unique_id=1032699562]
 unique_name_in_owner = true
 layout_mode = 2
 text = "Checking..."
 
-[node name="WebSocketLabel" type="Label" parent="UI/WorldHUD/AIDrawer/AIMargin/AIVBox/Grid"]
+[node name="WebSocketLabel" type="Label" parent="UI/WorldHUD/AIDrawer/AIMargin/AIVBox/Grid" unique_id=1658695084]
 layout_mode = 2
 text = "WebSocket:"
 
-[node name="WebSocketStatusValue" type="Label" parent="UI/WorldHUD/AIDrawer/AIMargin/AIVBox/Grid"]
+[node name="WebSocketStatusValue" type="Label" parent="UI/WorldHUD/AIDrawer/AIMargin/AIVBox/Grid" unique_id=1675932641]
 unique_name_in_owner = true
 layout_mode = 2
 text = "Connecting..."
 
-[node name="LMStudioLabel" type="Label" parent="UI/WorldHUD/AIDrawer/AIMargin/AIVBox/Grid"]
+[node name="LMStudioLabel" type="Label" parent="UI/WorldHUD/AIDrawer/AIMargin/AIVBox/Grid" unique_id=1563996524]
 layout_mode = 2
 text = "LM Studio:"
 
-[node name="LMStudioStatusValue" type="Label" parent="UI/WorldHUD/AIDrawer/AIMargin/AIVBox/Grid"]
+[node name="LMStudioStatusValue" type="Label" parent="UI/WorldHUD/AIDrawer/AIMargin/AIVBox/Grid" unique_id=2127693570]
 unique_name_in_owner = true
 layout_mode = 2
 text = "Checking..."
 
-[node name="LoadedModelLabel" type="Label" parent="UI/WorldHUD/AIDrawer/AIMargin/AIVBox/Grid"]
+[node name="LoadedModelLabel" type="Label" parent="UI/WorldHUD/AIDrawer/AIMargin/AIVBox/Grid" unique_id=1962404410]
 layout_mode = 2
 text = "Loaded Model:"
 
-[node name="LoadedModelValue" type="Label" parent="UI/WorldHUD/AIDrawer/AIMargin/AIVBox/Grid"]
+[node name="LoadedModelValue" type="Label" parent="UI/WorldHUD/AIDrawer/AIMargin/AIVBox/Grid" unique_id=888269778]
 unique_name_in_owner = true
 layout_mode = 2
 text = "Unknown"
 
-[node name="InhabitantsLabel" type="Label" parent="UI/WorldHUD/AIDrawer/AIMargin/AIVBox/Grid"]
+[node name="InhabitantsLabel" type="Label" parent="UI/WorldHUD/AIDrawer/AIMargin/AIVBox/Grid" unique_id=1990862360]
 layout_mode = 2
 text = "Inhabitants:"
 
-[node name="InhabitantsValue" type="Label" parent="UI/WorldHUD/AIDrawer/AIMargin/AIVBox/Grid"]
+[node name="InhabitantsValue" type="Label" parent="UI/WorldHUD/AIDrawer/AIMargin/AIVBox/Grid" unique_id=849505218]
 unique_name_in_owner = true
 layout_mode = 2
 text = "0"
 
-[node name="RequestsLabel" type="Label" parent="UI/WorldHUD/AIDrawer/AIMargin/AIVBox/Grid"]
+[node name="RequestsLabel" type="Label" parent="UI/WorldHUD/AIDrawer/AIMargin/AIVBox/Grid" unique_id=781435386]
 layout_mode = 2
 text = "AI Requests:"
 
-[node name="RequestsValue" type="Label" parent="UI/WorldHUD/AIDrawer/AIMargin/AIVBox/Grid"]
+[node name="RequestsValue" type="Label" parent="UI/WorldHUD/AIDrawer/AIMargin/AIVBox/Grid" unique_id=157583964]
 unique_name_in_owner = true
 layout_mode = 2
 text = "0"
 
-[node name="ErrorsLabel" type="Label" parent="UI/WorldHUD/AIDrawer/AIMargin/AIVBox/Grid"]
+[node name="ErrorsLabel" type="Label" parent="UI/WorldHUD/AIDrawer/AIMargin/AIVBox/Grid" unique_id=1716231540]
 layout_mode = 2
 text = "Recent Error:"
 
-[node name="ErrorsValue" type="Label" parent="UI/WorldHUD/AIDrawer/AIMargin/AIVBox/Grid"]
+[node name="ErrorsValue" type="Label" parent="UI/WorldHUD/AIDrawer/AIMargin/AIVBox/Grid" unique_id=1493512444]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(200, 0)
 layout_mode = 2
 text = "None"
 autowrap_mode = 3
 
-[node name="RefreshButton" type="Button" parent="UI/WorldHUD/AIDrawer/AIMargin/AIVBox"]
+[node name="RefreshButton" type="Button" parent="UI/WorldHUD/AIDrawer/AIMargin/AIVBox" unique_id=1997750138]
 unique_name_in_owner = true
 layout_mode = 2
 text = "Refresh Status"
 
-[node name="PromptInput" type="TextEdit" parent="UI/WorldHUD/AIDrawer/AIMargin/AIVBox"]
+[node name="PromptInput" type="TextEdit" parent="UI/WorldHUD/AIDrawer/AIMargin/AIVBox" unique_id=1153486884]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 72)
 layout_mode = 2
 wrap_mode = 1
 
-[node name="SendTestButton" type="Button" parent="UI/WorldHUD/AIDrawer/AIMargin/AIVBox"]
+[node name="SendTestButton" type="Button" parent="UI/WorldHUD/AIDrawer/AIMargin/AIVBox" unique_id=2054805162]
 unique_name_in_owner = true
 layout_mode = 2
 text = "Send Test Request to Local LLM"
 
-[node name="ResponseOutput" type="TextEdit" parent="UI/WorldHUD/AIDrawer/AIMargin/AIVBox"]
+[node name="ResponseOutput" type="TextEdit" parent="UI/WorldHUD/AIDrawer/AIMargin/AIVBox" unique_id=76590433]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 3

@@ -26,7 +26,10 @@ var _location_ids: Array[String] = []
 @onready var _insp_name: Label = %InspectorName
 @onready var _insp_role: Label = %InspectorRole
 @onready var _insp_personality: Label = %InspectorPersonality
+@onready var _insp_interests: Label = %InspectorInterests
+@onready var _insp_skills: Label = %InspectorSkills
 @onready var _insp_goals: Label = %InspectorGoals
+@onready var _insp_long_goals: Label = %InspectorLongGoals
 @onready var _insp_location: Label = %InspectorLocation
 @onready var _insp_target: Label = %InspectorTarget
 @onready var _insp_activity: Label = %InspectorActivity
@@ -110,7 +113,7 @@ func _on_world_clock_updated(day: int, time_minutes: float, paused: bool, speed:
 	_paused = paused
 	_speed_multiplier = speed
 	var total_mins := int(time_minutes) % 1440
-	var hour := total_mins / 60
+	var hour := int(floor(float(total_mins) / 60.0))
 	var minute := total_mins % 60
 	var state_text := "PAUSED" if paused else ("%.0fx" % speed)
 	_clock_label.text = "Day %d  —  %02d:%02d  (%s)" % [day, hour, minute, state_text]
@@ -153,9 +156,26 @@ func _on_inhabitant_selected(data: Dictionary) -> void:
 	_insp_role.text = "Occupation: %s" % str(data.get("occupation", "Unknown"))
 	_insp_personality.text = "Personality: %s" % str(data.get("personality", "Unknown"))
 
+	var interests: Variant = data.get("interests", [])
+	var interests_str := ", ".join(PackedStringArray(interests)) if (interests is Array and interests.size() > 0) else "-"
+	_insp_interests.text = "Interests: %s" % interests_str
+
+	var skills: Variant = data.get("skills", {})
+	if skills is Dictionary and skills.size() > 0:
+		var parts: PackedStringArray = []
+		for k in skills:
+			parts.append("%s (%s)" % [str(k), str(skills[k])])
+		_insp_skills.text = "Skills: %s" % ", ".join(parts)
+	else:
+		_insp_skills.text = "Skills: -"
+
 	var goals: Variant = data.get("short_term_goals", [])
 	var goal_text := str(goals[0]) if (goals is Array and goals.size() > 0) else "-"
-	_insp_goals.text = "Goal: %s" % goal_text
+	_insp_goals.text = "Short-term Goal: %s" % goal_text
+
+	var long_goals: Variant = data.get("long_term_goals", [])
+	var long_text := str(long_goals[0]) if (long_goals is Array and long_goals.size() > 0) else "-"
+	_insp_long_goals.text = "Long-term Goal: %s" % long_text
 
 	_insp_location.text = "Location: %s" % str(data.get("current_location", "Unknown"))
 	_insp_target.text = "Target: %s" % str(data.get("target_location", "None"))

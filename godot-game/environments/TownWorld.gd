@@ -104,35 +104,139 @@ func _init_shared_materials() -> void:
 
 
 func _build_town_geometry() -> void:
-	# Textured grass terrain
-	_create_static_box_mat("Ground", Vector3(0, -0.25, 0), Vector3(58, 0.5, 58), _mat_grass)
+	# Expanded 130x130 textured grass terrain
+	_create_static_box_mat("Ground", Vector3(0, -0.25, 0), Vector3(130, 0.5, 130), _mat_grass)
 
-	# Roads with sidewalks and dashed center lines
-	_create_visual_box_mat("RoadNorthSouth", Vector3(0, 0.015, 0), Vector3(4.6, 0.03, 48), _mat_asphalt)
-	_create_visual_box_mat("RoadEastWest", Vector3(0, 0.015, 0), Vector3(48, 0.03, 4.6), _mat_asphalt)
+	# City Center & Main Avenues
+	_create_visual_box_mat("RoadNorthSouth", Vector3(0, 0.015, -2), Vector3(5.2, 0.03, 90), _mat_asphalt)
+	_create_visual_box_mat("RoadEastWest", Vector3(0, 0.015, 0), Vector3(92, 0.03, 5.2), _mat_asphalt)
 	_create_visual_box_mat("TownSquarePlaza", Vector3(0, 0.02, 0), Vector3(12, 0.04, 12), _mat_stone)
 
+	# Neighborhood & Service Loop Roads
+	_create_visual_box_mat("WestServiceRoad", Vector3(-28, 0.015, 4), Vector3(4.2, 0.03, 56), _mat_asphalt)
+	_create_visual_box_mat("EastServiceRoad", Vector3(28, 0.015, 4), Vector3(4.2, 0.03, 56), _mat_asphalt)
+	_create_visual_box_mat("SouthNeighborhoodRoad", Vector3(-14, 0.015, 24), Vector3(32, 0.03, 4.2), _mat_asphalt)
+	_create_visual_box_mat("NorthServiceConnector", Vector3(0, 0.015, -24), Vector3(60, 0.03, 4.2), _mat_asphalt)
+
 	var line_mat := Mats.make_flat_material(Color(0.85, 0.82, 0.65), 0.8)
-	for i in range(-20, 22, 4):
+	for i in range(-40, 42, 4):
 		if abs(i) > 6:
 			_create_visual_box_mat("LineNS_%d" % i, Vector3(0, 0.035, float(i)), Vector3(0.18, 0.01, 1.8), line_mat)
 			_create_visual_box_mat("LineEW_%d" % i, Vector3(float(i), 0.035, 0), Vector3(1.8, 0.01, 0.18), line_mat)
 
-	# Town Square: Multi-tiered fountain, 4 benches, 4 lampposts
+	# 4-Lane Northern Highway (ready for future vehicles)
+	_build_highway(Vector3(0, 0, -48))
+
+	# City Center: Multi-tiered fountain, 4 benches, 4 lampposts
 	_build_town_square()
 
-	# Houses & Villa (distinct pitched roofs, porches, chimneys, windows, fences)
-	_build_cottage("North Cottage", Vector3(-16, 0, -16), Color(0.86, 0.81, 0.72), Color(0.62, 0.26, 0.22), 0.0)
-	_build_cottage("East Residence", Vector3(18, 0, -14), Color(0.76, 0.82, 0.78), Color(0.26, 0.42, 0.56), -PI * 0.5)
-	_build_villa("South Villa", Vector3(-16, 0, 16))
+	# Residential Neighborhood (original + new houses)
+	_build_cottage("North Cottage", Vector3(-16, 0, -14), Color(0.86, 0.81, 0.72), Color(0.62, 0.26, 0.22), 0.0)
+	_build_cottage("East Residence", Vector3(18, 0, -12), Color(0.76, 0.82, 0.78), Color(0.26, 0.42, 0.56), -PI * 0.5)
+	_build_villa("South Villa", Vector3(-16, 0, 14))
+	_build_cottage("West Bungalow", Vector3(-36, 0, 16), Color(0.88, 0.78, 0.68), Color(0.32, 0.46, 0.34), PI * 0.5)
+	_build_cottage("Maple House", Vector3(-36, 0, 29), Color(0.82, 0.84, 0.88), Color(0.45, 0.30, 0.24), PI * 0.5)
+	_build_cottage("Oak Residence", Vector3(-16, 0, 32), Color(0.86, 0.82, 0.70), Color(0.34, 0.36, 0.48), PI)
 
-	# Distinct Workplaces & Shop
+	# City Center Workplaces & Shop
 	_build_bakery(Vector3(-17, 0, 0))
 	_build_workshop(Vector3(19, 0, 2))
-	_build_general_store(Vector3(2, 0, -18))
+	_build_general_store(Vector3(2, 0, -15))
 
-	# Willow Park
+	# Town Services: Police Station & Hospital
+	_build_police_station(Vector3(-37, 0, -16))
+	_build_hospital(Vector3(38, 0, -16))
+
+	# Willow Park & Willow Lake
 	_build_park(Vector3(15, 0, 16))
+	_build_lake(Vector3(41, 0, 28))
+
+
+func _build_highway(pos: Vector3) -> void:
+	# 4-lane highway surface, median barrier, lane markings, and guardrails
+	_create_visual_box_mat("HighwayDeck", pos + Vector3(0, 0.02, 0), Vector3(128, 0.04, 11.0), _mat_asphalt)
+	_create_static_box_mat("HighwayMedian", pos + Vector3(0, 0.25, 0), Vector3(128, 0.5, 0.6), _mat_stone)
+
+	var yellow_mat := Mats.make_flat_material(Color(0.95, 0.78, 0.20), 0.8)
+	var white_mat := Mats.make_flat_material(Color(0.92, 0.92, 0.92), 0.8)
+	_create_visual_box_mat("HighwayYellowN", pos + Vector3(0, 0.045, -0.5), Vector3(128, 0.01, 0.14), yellow_mat)
+	_create_visual_box_mat("HighwayYellowS", pos + Vector3(0, 0.045, 0.5), Vector3(128, 0.01, 0.14), yellow_mat)
+
+	for hx in range(-60, 62, 6):
+		_create_visual_box_mat("HwDashN_%d" % hx, pos + Vector3(float(hx), 0.045, -2.75), Vector3(2.5, 0.01, 0.16), white_mat)
+		_create_visual_box_mat("HwDashS_%d" % hx, pos + Vector3(float(hx), 0.045, 2.75), Vector3(2.5, 0.01, 0.16), white_mat)
+
+	# Guardrails along north edge and south edge (with opening at x=0 for main avenue)
+	_create_static_box_mat("HighwayRailNorth", pos + Vector3(0, 0.35, -5.6), Vector3(128, 0.55, 0.25), _mat_iron)
+	_create_static_box_mat("HighwayRailSouthW", pos + Vector3(-34, 0.35, 5.6), Vector3(58, 0.55, 0.25), _mat_iron)
+	_create_static_box_mat("HighwayRailSouthE", pos + Vector3(34, 0.35, 5.6), Vector3(58, 0.55, 0.25), _mat_iron)
+	_add_location_label("Northern Highway", pos + Vector3(0, 2.4, 0))
+
+
+func _build_police_station(pos: Vector3) -> void:
+	var root := _make_building_root("PoliceStation", pos, PI * 0.5)
+	var civic_mat := Mats.make_textured_material(Color(0.76, 0.80, 0.86), 0.82, 0.0, 0.09, 1.4)
+	var police_blue := Mats.make_textured_material(Color(0.16, 0.30, 0.58), 0.72, 0.1, 0.10, 1.2)
+	var beacon_blue := Mats.make_flat_material(Color(0.20, 0.55, 1.0), 0.2, 0.0, 1.6)
+
+	_add_local_static_box(root, Vector3(0, 1.9, 0), Vector3(7.4, 3.8, 6.2), civic_mat)
+	_add_local_visual_box(root, Vector3(0, 4.0, 0), Vector3(7.8, 0.5, 6.6), police_blue)
+	_add_local_visual_box(root, Vector3(0, 4.5, 2.6), Vector3(2.4, 0.45, 0.45), beacon_blue)
+
+	# Blue stripe band + front columns + glass doors
+	_add_local_visual_box(root, Vector3(0, 2.6, 3.12), Vector3(7.45, 0.45, 0.08), police_blue)
+	_add_local_visual_box(root, Vector3(-1.5, 1.6, 3.5), Vector3(0.4, 3.2, 0.4), _mat_stone)
+	_add_local_visual_box(root, Vector3(1.5, 1.6, 3.5), Vector3(0.4, 3.2, 0.4), _mat_stone)
+	_add_local_visual_box(root, Vector3(0, 1.2, 3.12), Vector3(1.6, 2.2, 0.1), _mat_glass)
+	_add_window(root, Vector3(-2.5, 1.7, 3.12), Vector2(1.2, 1.0))
+	_add_window(root, Vector3(2.5, 1.7, 3.12), Vector2(1.2, 1.0))
+
+	# Patrol parking bay out front
+	_add_local_visual_box(root, Vector3(0, 0.03, 5.2), Vector3(6.4, 0.04, 3.0), _mat_asphalt)
+	_add_location_label("Police Station", pos + Vector3(0, 5.6, 0))
+
+
+func _build_hospital(pos: Vector3) -> void:
+	var root := _make_building_root("TownHospital", pos, -PI * 0.5)
+	var white_mat := Mats.make_textured_material(Color(0.94, 0.95, 0.97), 0.78, 0.0, 0.08, 1.0)
+	var trim_mat := Mats.make_textured_material(Color(0.32, 0.48, 0.62), 0.75, 0.0, 0.10, 1.0)
+	var red_cross := Mats.make_flat_material(Color(0.88, 0.16, 0.18), 0.4, 0.0, 0.7)
+
+	# Main hospital block + side wing + ambulance canopy
+	_add_local_static_box(root, Vector3(0, 2.5, 0), Vector3(8.4, 5.0, 6.4), white_mat)
+	_add_local_visual_box(root, Vector3(0, 5.2, 0), Vector3(8.8, 0.45, 6.8), trim_mat)
+	_add_local_visual_box(root, Vector3(0, 2.3, 3.9), Vector3(3.6, 0.25, 1.8), trim_mat)
+	_add_local_visual_box(root, Vector3(-1.5, 1.15, 4.6), Vector3(0.28, 2.3, 0.28), _mat_stone)
+	_add_local_visual_box(root, Vector3(1.5, 1.15, 4.6), Vector3(0.28, 2.3, 0.28), _mat_stone)
+
+	# Bold Red Cross emblem on facade & roof
+	_add_local_visual_box(root, Vector3(0, 3.8, 3.25), Vector3(1.5, 0.42, 0.12), red_cross)
+	_add_local_visual_box(root, Vector3(0, 3.8, 3.25), Vector3(0.42, 1.5, 0.12), red_cross)
+	_add_local_visual_box(root, Vector3(0, 5.45, 0), Vector3(2.4, 0.08, 0.7), red_cross)
+	_add_local_visual_box(root, Vector3(0, 5.45, 0), Vector3(0.7, 0.08, 2.4), red_cross)
+
+	for wx in [-2.8, 2.8]:
+		_add_window(root, Vector3(wx, 1.7, 3.22), Vector2(1.4, 1.0))
+		_add_window(root, Vector3(wx, 3.5, 3.22), Vector2(1.4, 1.0))
+	_add_local_visual_box(root, Vector3(0, 1.15, 3.22), Vector3(1.8, 2.2, 0.1), _mat_glass)
+	_add_location_label("Town Hospital", pos + Vector3(0, 6.4, 0))
+
+
+func _build_lake(pos: Vector3) -> void:
+	# Sandy/stone shoreline, water body (static collider so characters stay on shore/pier), and wooden pier
+	var sand_mat := Mats.make_textured_material(Color(0.76, 0.70, 0.52), 0.94, 0.0, 0.14, 1.4)
+	var water_mat := Mats.make_flat_material(Color(0.16, 0.48, 0.78), 0.08, 0.2, 0.25)
+
+	_create_visual_box_mat("LakeShore", pos + Vector3(0, 0.02, 0), Vector3(24, 0.04, 20), sand_mat)
+	_create_static_box_mat("WillowLakeWater", pos + Vector3(0, 0.12, 0), Vector3(20, 0.24, 16), water_mat)
+
+	# Wooden pier extending from the west shore at (30, 0, 26) onto the lake
+	_create_visual_box_mat("LakePierDeck", Vector3(31.5, 0.28, 26.0), Vector3(5.5, 0.16, 2.4), _mat_wood)
+	for px in [29.2, 31.5, 33.8]:
+		_create_visual_box_mat("PierPostL_%s" % px, Vector3(px, 0.3, 24.9), Vector3(0.22, 0.75, 0.22), _mat_dark_wood)
+		_create_visual_box_mat("PierPostR_%s" % px, Vector3(px, 0.3, 27.1), Vector3(0.22, 0.75, 0.22), _mat_dark_wood)
+
+	_add_location_label("Willow Lake", pos + Vector3(0, 2.4, 0))
 
 
 func _build_town_square() -> void:
@@ -463,8 +567,10 @@ func _create_static_box_mat(node_name: String, pos: Vector3, size: Vector3, mat:
 func _bake_navigation() -> void:
 	var nav_mesh := NavigationMesh.new()
 	nav_mesh.geometry_parsed_geometry_type = NavigationMesh.PARSED_GEOMETRY_STATIC_COLLIDERS
-	nav_mesh.agent_radius = 0.55
-	nav_mesh.agent_height = 1.8
+	nav_mesh.cell_size = 0.25
+	nav_mesh.cell_height = 0.25
+	nav_mesh.agent_radius = 0.50
+	nav_mesh.agent_height = 1.75
 	nav_mesh.agent_max_climb = 0.25
 	_nav_region.navigation_mesh = nav_mesh
 	_nav_region.bake_navigation_mesh(false)
