@@ -1,0 +1,23 @@
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.env
+
+# Godot 4
+godot-game/.godot/
+godot-game/*.import
+
+# Local runtime data & databases
+data/worlds/*.db
+data/worlds/*.sqlite
+data/backups/*
+!data/worlds/.gitkeep
+!data/characters/.gitkeep
+!data/backups/.gitkeep
+
+# OS
+.DS_Store
+Thumbs.db
