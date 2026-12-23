@@ -1,6 +1,8 @@
 extends CharacterBody3D
 
-## 3D autonomous inhabitant with NavigationAgent3D movement, procedural walk animation, and click selection.
+## 3D autonomous inhabitant with NavigationAgent3D movement, textured stylized rig, and role accessories.
+
+const Mats = preload("res://scripts/ProceduralMaterials.gd")
 
 signal clicked(character_id: String)
 signal arrived_at_target(character_id: String, pos: Vector3)
@@ -39,7 +41,10 @@ func setup(profile_data: Dictionary) -> void:
 	input_ray_pickable = true
 	_build_collision()
 	_build_navigation_agent()
-	_build_placeholder_rig(Color(str(profile_data.get("color_hex", "#4fa3ff"))))
+	_build_stylized_rig(
+		Color(str(profile_data.get("color_hex", "#4fa3ff"))),
+		str(profile_data.get("occupation", ""))
+	)
 	_update_label()
 
 
@@ -124,9 +129,9 @@ func _build_collision() -> void:
 	var col := CollisionShape3D.new()
 	var shape := CapsuleShape3D.new()
 	shape.radius = 0.38
-	shape.height = 1.7
+	shape.height = 1.8
 	col.shape = shape
-	col.position = Vector3(0, 0.85, 0)
+	col.position = Vector3(0, 0.9, 0)
 	add_child(col)
 
 
@@ -138,81 +143,157 @@ func _build_navigation_agent() -> void:
 	add_child(_nav_agent)
 
 
-func _build_placeholder_rig(body_color: Color) -> void:
+func _build_stylized_rig(body_color: Color, occupation: String) -> void:
 	_visual_root = Node3D.new()
 	add_child(_visual_root)
 
-	var body_mat := StandardMaterial3D.new()
-	body_mat.albedo_color = body_color
+	var body_mat := Mats.make_textured_material(body_color, 0.82, 0.0, 0.16, 1.0)
+	var skin_mat := Mats.make_flat_material(Color(0.93, 0.79, 0.67), 0.7)
+	var hair_mat := Mats.make_textured_material(body_color.darkened(0.65), 0.85, 0.0, 0.2, 0.8)
+	var pants_mat := Mats.make_textured_material(Color(0.20, 0.23, 0.30), 0.88, 0.0, 0.15, 0.9)
+	var shoe_mat := Mats.make_flat_material(Color(0.14, 0.11, 0.09), 0.6)
+	var eye_mat := Mats.make_flat_material(Color(0.08, 0.08, 0.10), 0.2)
 
-	var skin_mat := StandardMaterial3D.new()
-	skin_mat.albedo_color = Color(0.92, 0.78, 0.66)
-
-	var pants_mat := StandardMaterial3D.new()
-	pants_mat.albedo_color = Color(0.22, 0.25, 0.32)
-
-	# Torso
-	var torso := MeshInstance3D.new()
-	var torso_mesh := CapsuleMesh.new()
-	torso_mesh.radius = 0.24
-	torso_mesh.height = 0.72
-	torso.mesh = torso_mesh
-	torso.set_surface_override_material(0, body_mat)
-	torso.position = Vector3(0, 0.95, 0)
+	# Torso + Belt
+	var torso := _make_capsule(Vector3(0, 0.98, 0), 0.24, 0.72, body_mat)
 	_visual_root.add_child(torso)
+	var belt := _make_box(Vector3(0, 0.72, 0), Vector3(0.46, 0.08, 0.34), shoe_mat)
+	_visual_root.add_child(belt)
 
-	# Head
+	# Head + Hair + Eyes (facing +Z)
 	var head := MeshInstance3D.new()
 	var head_mesh := SphereMesh.new()
-	head_mesh.radius = 0.20
-	head_mesh.height = 0.40
+	head_mesh.radius = 0.21
+	head_mesh.height = 0.42
 	head.mesh = head_mesh
 	head.set_surface_override_material(0, skin_mat)
-	head.position = Vector3(0, 1.52, 0)
+	head.position = Vector3(0, 1.54, 0)
 	_visual_root.add_child(head)
 
-	# Arms
-	_left_arm = _make_limb(Vector3(-0.32, 1.05, 0), 0.08, 0.48, body_mat)
-	_right_arm = _make_limb(Vector3(0.32, 1.05, 0), 0.08, 0.48, body_mat)
+	var hair := MeshInstance3D.new()
+	var hair_mesh := SphereMesh.new()
+	hair_mesh.radius = 0.22
+	hair_mesh.height = 0.26
+	hair.mesh = hair_mesh
+	hair.set_surface_override_material(0, hair_mat)
+	hair.position = Vector3(0, 1.63, -0.02)
+	_visual_root.add_child(hair)
 
-	# Legs
-	_left_leg = _make_limb(Vector3(-0.12, 0.45, 0), 0.09, 0.56, pants_mat)
-	_right_leg = _make_limb(Vector3(0.12, 0.45, 0), 0.09, 0.56, pants_mat)
+	for ex in [-0.075, 0.075]:
+		var eye := _make_box(Vector3(ex, 1.55, 0.19), Vector3(0.04, 0.05, 0.03), eye_mat)
+		_visual_root.add_child(eye)
 
-	# Selection ring on the ground
+	# Arms + Hands
+	_left_arm = _make_capsule(Vector3(-0.33, 1.02, 0), 0.075, 0.48, body_mat)
+	_visual_root.add_child(_left_arm)
+	var l_hand := _make_sphere(Vector3(0, -0.24, 0), 0.065, skin_mat)
+	_left_arm.add_child(l_hand)
+
+	_right_arm = _make_capsule(Vector3(0.33, 1.02, 0), 0.075, 0.48, body_mat)
+	_visual_root.add_child(_right_arm)
+	var r_hand := _make_sphere(Vector3(0, -0.24, 0), 0.065, skin_mat)
+	_right_arm.add_child(r_hand)
+
+	# Legs + Shoes
+	_left_leg = _make_capsule(Vector3(-0.12, 0.44, 0), 0.09, 0.56, pants_mat)
+	_visual_root.add_child(_left_leg)
+	_left_leg.add_child(_make_box(Vector3(0, -0.28, 0.04), Vector3(0.14, 0.10, 0.22), shoe_mat))
+
+	_right_leg = _make_capsule(Vector3(0.12, 0.44, 0), 0.09, 0.56, pants_mat)
+	_visual_root.add_child(_right_leg)
+	_right_leg.add_child(_make_box(Vector3(0, -0.28, 0.04), Vector3(0.14, 0.10, 0.22), shoe_mat))
+
+	# Role-specific accessories
+	_add_occupation_accessories(occupation)
+
+	# Selection ring
 	_selection_ring = MeshInstance3D.new()
 	var ring_mesh := TorusMesh.new()
 	ring_mesh.inner_radius = 0.45
 	ring_mesh.outer_radius = 0.58
 	_selection_ring.mesh = ring_mesh
-	var ring_mat := StandardMaterial3D.new()
-	ring_mat.albedo_color = Color(0.35, 0.95, 0.65)
-	ring_mat.emission_enabled = true
-	ring_mat.emission = Color(0.35, 0.95, 0.65)
+	var ring_mat := Mats.make_flat_material(Color(0.35, 0.95, 0.65), 0.3, 0.0, 1.0)
 	_selection_ring.set_surface_override_material(0, ring_mat)
 	_selection_ring.position = Vector3(0, 0.04, 0)
 	_selection_ring.visible = false
 	add_child(_selection_ring)
 
-	# Floating name & activity label
+	# Compact floating label
 	_name_label = Label3D.new()
-	_name_label.position = Vector3(0, 2.05, 0)
+	_name_label.position = Vector3(0, 2.15, 0)
 	_name_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	_name_label.font_size = 28
-	_name_label.outline_size = 6
+	_name_label.font_size = 24
+	_name_label.outline_size = 5
+	_name_label.modulate = Color(1, 1, 1, 0.85)
 	add_child(_name_label)
 
 
-func _make_limb(pos: Vector3, radius: float, height: float, mat: Material) -> MeshInstance3D:
-	var limb := MeshInstance3D.new()
+func _add_occupation_accessories(occupation: String) -> void:
+	var occ := occupation.to_lower()
+	if occ == "baker":
+		var white := Mats.make_flat_material(Color(0.96, 0.96, 0.94), 0.75)
+		_visual_root.add_child(_make_box(Vector3(0, 1.78, 0), Vector3(0.32, 0.14, 0.32), white))
+		_visual_root.add_child(_make_sphere(Vector3(0, 1.92, 0), 0.19, white))
+		_visual_root.add_child(_make_box(Vector3(0, 0.88, 0.21), Vector3(0.34, 0.44, 0.06), white))
+	elif occ == "blacksmith":
+		var leather := Mats.make_textured_material(Color(0.28, 0.18, 0.12), 0.8, 0.0, 0.18, 1.2)
+		_visual_root.add_child(_make_box(Vector3(0, 0.86, 0.21), Vector3(0.36, 0.50, 0.06), leather))
+	elif occ == "gardener":
+		var straw := Mats.make_textured_material(Color(0.84, 0.74, 0.42), 0.88, 0.0, 0.22, 1.0)
+		_visual_root.add_child(_make_cylinder(Vector3(0, 1.73, 0), 0.34, 0.04, straw))
+		_visual_root.add_child(_make_cylinder(Vector3(0, 1.81, 0), 0.19, 0.14, straw))
+	elif occ == "shopkeeper":
+		var vest := Mats.make_flat_material(Color(0.16, 0.44, 0.40), 0.7)
+		_visual_root.add_child(_make_box(Vector3(0, 1.02, 0.21), Vector3(0.36, 0.38, 0.05), vest))
+	elif occ == "town chronicler":
+		var beret := Mats.make_flat_material(Color(0.28, 0.34, 0.65), 0.8)
+		var satchel := Mats.make_flat_material(Color(0.45, 0.28, 0.16), 0.8)
+		_visual_root.add_child(_make_cylinder(Vector3(0.03, 1.75, -0.02), 0.23, 0.09, beret))
+		_visual_root.add_child(_make_box(Vector3(-0.24, 0.74, 0.02), Vector3(0.10, 0.24, 0.24), satchel))
+
+
+func _make_capsule(pos: Vector3, radius: float, height: float, mat: Material) -> MeshInstance3D:
+	var inst := MeshInstance3D.new()
 	var mesh := CapsuleMesh.new()
 	mesh.radius = radius
 	mesh.height = height
-	limb.mesh = mesh
-	limb.set_surface_override_material(0, mat)
-	limb.position = pos
-	_visual_root.add_child(limb)
-	return limb
+	inst.mesh = mesh
+	inst.set_surface_override_material(0, mat)
+	inst.position = pos
+	return inst
+
+
+func _make_sphere(pos: Vector3, radius: float, mat: Material) -> MeshInstance3D:
+	var inst := MeshInstance3D.new()
+	var mesh := SphereMesh.new()
+	mesh.radius = radius
+	mesh.height = radius * 2.0
+	inst.mesh = mesh
+	inst.set_surface_override_material(0, mat)
+	inst.position = pos
+	return inst
+
+
+func _make_box(pos: Vector3, size: Vector3, mat: Material) -> MeshInstance3D:
+	var inst := MeshInstance3D.new()
+	var mesh := BoxMesh.new()
+	mesh.size = size
+	inst.mesh = mesh
+	inst.set_surface_override_material(0, mat)
+	inst.position = pos
+	return inst
+
+
+func _make_cylinder(pos: Vector3, radius: float, height: float, mat: Material) -> MeshInstance3D:
+	var inst := MeshInstance3D.new()
+	var mesh := CylinderMesh.new()
+	mesh.top_radius = radius
+	mesh.bottom_radius = radius
+	mesh.height = height
+	inst.mesh = mesh
+	inst.set_surface_override_material(0, mat)
+	inst.position = pos
+	return inst
 
 
 func _animate_walk(delta: float) -> void:

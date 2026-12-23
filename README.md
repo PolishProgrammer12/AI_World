@@ -1,34 +1,118 @@
 # Autonomous AI World
 
-A local, 3D autonomous AI world simulation built with **Godot Engine 4.x**, **Python (FastAPI + Uvicorn + Pydantic)**, and **LM Studio**.
+A fully visual, 3D autonomous AI town simulation game running locally on your computer using **Godot Engine 4.x**, **Python (FastAPI + Uvicorn + Pydantic)**, and **LM Studio**.
 
-## Current Status: Milestone 1 (Connection)
+Inhabitants live in a persistent 3D town with their own personalities, interests, skills, goals, needs, and hybrid AI decision-making (combining conventional daily routines with local LLM reasoning).
 
-- Modular directory structure created.
-- Python FastAPI backend (`127.0.0.1:8000`) with `backend/ai/llm_client.py` for async LM Studio integration.
-- Health, AI status, model discovery, `/ai/test`, and `/ws` WebSocket endpoints.
-- Godot 4.x project (`godot-game/`) with `BackendClient.gd` and `ConnectionPanel.gd` UI.
+---
 
-## Running Milestone 1
+## Architecture
 
-### 1. Start LM Studio & Load a Model
-1. Start the local server:
-   ```powershell
-   lms server start
-   ```
-2. Load one of your local chat models (for example `google/gemma-4-e4b` or `qwen/qwen3.5-9b`):
-   ```powershell
-   lms load google/gemma-4-e4b
-   ```
+- **Godot 4.x Client (`godot-game/`)**: Renders the 3D town, textured buildings, stylized characters, procedural walk/idle animations, `NavigationRegion3D` / `NavigationAgent3D` pathfinding, day/night lighting cycle, RTS-style camera controls, and the player HUD / Character Inspector / AI Status drawer.
+- **Python Simulation Backend (`backend/`)**: Runs the authoritative world clock, needs decay/replenishment, hybrid `DecisionEngine`, WebSocket state synchronization, and `LLMClient` integration with LM Studio.
+- **Local LLM Runtime (LM Studio)**: Provides reasoning for meaningful character decisions via its local OpenAI-compatible API (`http://127.0.0.1:1234/v1`) without hardcoding a specific model name.
+
+---
+
+## Project Structure
+
+```text
+autonomous-ai-world/
+├── godot-game/
+│   ├── project.godot
+│   ├── scenes/Main.tscn
+│   ├── scripts/
+│   │   ├── BackendClient.gd          # Non-blocking HTTP + WebSocket client
+│   │   ├── CameraController.gd       # Pan, orbit/rotate, zoom camera rig
+│   │   └── ProceduralMaterials.gd    # Procedural FastNoiseLite albedo + normal maps
+│   ├── environments/TownWorld.gd     # 3D town builder, navmesh bake, day/night cycle
+│   ├── characters/Inhabitant.gd      # NavigationAgent3D rig, animations, role accessories
+│   └── ui/WorldHUD.gd                # World clock, speed/pause, inspector, AI drawer
+├── backend/
+│   ├── main.py                       # FastAPI + Uvicorn entrypoint (127.0.0.1:8000)
+│   ├── config.py                     # Environment variable settings
+│   ├── api/routes.py                 # HTTP & WebSocket endpoints
+│   ├── ai/
+│   │   ├── llm_client.py             # Async LM Studio client & JSON decision validator
+│   │   ├── decision_engine.py        # Hybrid priority routines + cooldown-gated LLM
+│   │   └── prompts.py                # Character decision prompt builder
+│   ├── characters/roster.py          # 8 town locations & 5 inhabitant profiles
+│   ├── simulation/world_manager.py   # World clock, needs simulation, WS broadcasts
+│   └── models/
+│       ├── ai_models.py              # CharacterDecision, AIStatusResponse, AITest*
+│       └── world_models.py           # CharacterNeeds, InhabitantState, WorldStateSnapshot
+├── tests/
+│   ├── test_llm_client.py
+│   ├── test_world_api.py
+│   └── test_decision_engine.py
+├── requirements.txt
+└── .env.example
+```
+
+---
+
+## Running Locally
+
+### 1. Start LM Studio & Load a Chat Model
+```powershell
+lms server start
+lms load google/gemma-4-e4b
+```
 
 ### 2. Start the Python Backend
 ```powershell
 cd C:\Users\dania\.gemini\antigravity\scratch\autonomous-ai-world
 .\.venv\Scripts\python.exe -m backend.main
 ```
-The API runs locally at `http://127.0.0.1:8000`.
+The local API runs at `http://127.0.0.1:8000` (`GET /health`, `GET /ai/status`, `POST /ai/test`, `GET /world/state`, `POST /world/control`, `WebSocket /ws`).
 
-### 3. Open and Run the Godot Client
-1. Install **Godot Engine 4.3+** (standard GDScript build) from https://godotengine.org/download/windows/ or via `winget install GodotEngine.GodotEngine`.
-2. Open Godot and import `godot-game/project.godot`.
-3. Press **F5** to run `scenes/Main.tscn` and click **Send Test Request to Local LLM**.
+### 3. Launch the Godot 4.x Client
+Open `godot-game/project.godot` in Godot 4.3+ (tested on **Godot 4.8**) and press **F5**, or launch directly:
+```powershell
+& "$env:LOCALAPPDATA\Microsoft\WinGet\Packages\GodotEngine.GodotEngine_Microsoft.Winget.Source_8wekyb3d8bbwe\Godot_v4.8-stable_win64.exe" --path "C:\Users\dania\.gemini\antigravity\scratch\autonomous-ai-world\godot-game"
+```
+
+### Camera & UI Controls
+- **Pan**: `W A S D` or Arrow keys
+- **Rotate / Orbit**: Right-click drag or `Q` / `E`
+- **Zoom**: Mouse wheel
+- **Inspect Inhabitant**: Left-click any character in 3D or select them from the left panel
+
+### Running Tests
+```powershell
+.\.venv\Scripts\python.exe -m pytest -v
+```
+
+---
+
+## Milestone Changelog
+
+### Milestone 1: Connection
+- Created modular `godot-game/`, `backend/`, `data/`, and `tests/` project structure.
+- Implemented `backend/ai/llm_client.py` with async `httpx` requests, LM Studio server/model discovery (`/api/v0/models` with `/v1/models` fallback), configurable temperature/token limits, timeout/error tracking, and Pydantic `CharacterDecision` JSON validation.
+- Added FastAPI endpoints (`/health`, `/ai/status`, `/ai/models`, `/ai/test`, `/ws`) and Godot `BackendClient.gd` + AI System Status UI.
+
+### Milestone 2: Visual World
+- Added `backend/models/world_models.py`, `backend/characters/roster.py`, and `backend/simulation/world_manager.py` with 8 named town locations and 5 inhabitants (`Elena`, `Marcus`, `Clara`, `Leo`, `Mira`).
+- Built `TownWorld.gd` with `NavigationRegion3D` baking around building colliders, day/night directional & ambient lighting, and WebSocket position/state sync.
+- Implemented `Inhabitant.gd` (`CharacterBody3D` + `NavigationAgent3D` + walk/idle animations + click selection) and `CameraController.gd`.
+- Added `WorldHUD.gd` with World Clock, Pause/Resume, `1x`/`2x`/`4x` speed controls, Character Inspector, and collapsible AI System Status drawer.
+
+### Milestone 3: Autonomous Characters
+- Expanded character profiles with `interests`, `skills`, `short_term_goals`, `long_term_goals`, `financial_status`, and 0–100 `CharacterNeeds` (`hunger`, `energy`, `social`, `happiness`, `comfort`).
+- Implemented `backend/ai/prompts.py` and `backend/ai/decision_engine.py`:
+  - Priority routines handle urgent sleep, hunger, and scheduled work hours (`09:00`–`16:00`) without unnecessary LLM calls.
+  - Free-time / meaningful choices use LM Studio asynchronously with a 45s per-character cooldown, `asyncio.Semaphore(1)` concurrency guard, and deterministic fallback if LM Studio is offline.
+- Added continuous needs decay/replenishment, money updates, and periodic WebSocket `world_state` broadcasts in `WorldManager`.
+- Updated `WorldHUD.gd` and `Main.tscn` with live `ProgressBar` meters for all 5 needs, goals, money, and decision reason/source (`[routine]` vs `[llm]`).
+
+### Visual Enhancement: Textured 3D Buildings & Stylized Inhabitants
+- Added `godot-game/scripts/ProceduralMaterials.gd` generating seamless `FastNoiseLite` albedo and normal-map textures for terrain, roads, stone, wood, stucco, brick, slate, and fabric.
+- Upgraded all buildings in `TownWorld.gd` for instant visual recognition without labels:
+  - **Town Bakery**: Brick oven chimney, red-and-white striped awning, display windows, and golden bread/croissant sign emblem.
+  - **South Villa**: Two-story stucco villa with side wing, terracotta pitched roofs, balcony railing, and portico.
+  - **North Cottage & East Residence**: Pitched gable roofs, chimneys, stone porches, fenced yards, and warm lit windows.
+  - **Craftsman Workshop**: Stone walls, tall iron smokestack, wide double doors, outdoor anvil, and wooden crates.
+  - **General Store**: False-front teal shopfront, awning, display windows, and goods crates outside.
+  - **Town Square & Willow Park**: Multi-tiered fountain, dashed road markings, flowerbeds, layered trees, benches, and night-glowing streetlamps.
+- Upgraded `Inhabitant.gd` with hair, eyes, belts, hands, shoes, and occupation accessories (baker hat/apron, blacksmith leather apron, gardener straw hat, shopkeeper vest, chronicler beret/satchel).
