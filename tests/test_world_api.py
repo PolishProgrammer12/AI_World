@@ -13,7 +13,7 @@ def test_world_state_has_locations_and_five_inhabitants() -> None:
         assert resp.status_code == 200
         data = resp.json()
         assert data["day"] >= 1
-        assert len(data["locations"]) == 12
+        assert len(data["locations"]) == 14
         assert len(data["inhabitants"]) == 5
 
 

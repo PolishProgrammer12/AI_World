@@ -141,4 +141,15 @@ Open `godot-game/project.godot` in Godot 4.3+ (tested on **Godot 4.8**) and pres
 - **Lively Town Props**:
   - Added Town Square zebra **crosswalks**, an **outdoor bakery cafe patio** (table + umbrella), and **mailboxes** beside house walkways.
 
+### Milestone 4 (Part 2): 220×220 World, Branching Roads, Mall & Woodland Park
+- **220×220 World & Irregular Branching Roads** (`godot-game/environments/TownWorld.gd`, `godot-game/scripts/CameraController.gd`):
+  - Expanded terrain to `220 × 220` and camera bounds to `-100..100` (max zoom `110.0`, pan speed `32.0`).
+  - Added branching district roads instead of a single hub: **North Highway Connector** (`x=-12`), **Mall Parkway & Mall East Bypass**, **West Suburban Branch & West Outskirt Lane**, and **South Woods Drive & Woodland Park Road**, with the 4-lane **Northern Highway** at `z=-80`.
+- **Grandview Mall & Woodland Park** (`backend/characters/roster.py`, `godot-game/environments/TownWorld.gd`):
+  - Added **Grandview Mall** (`shopping_mall`) with multi-wing atrium, skylight roof, colorful storefront signs, and paved parking lot with painted stalls.
+  - Added **Woodland Park** (`woodland_park`) with irregular winding pathways, wooden gazebo, duck pond, flowerbeds, benches, and streetlights (14 total locations).
+- **Dense, Organic Nature**:
+  - Scattered 115+ biome-blended **Spruce/Pine, Birch, and Oak** trees, 65+ **bushes**, and 185+ **grass tufts** with road/building exclusion zones.
+
+
 

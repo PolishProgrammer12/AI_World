@@ -104,12 +104,12 @@ func _init_shared_materials() -> void:
 
 
 func _build_town_geometry() -> void:
-	# Expanded 130x130 textured grass terrain
-	_create_static_box_mat("Ground", Vector3(0, -0.25, 0), Vector3(130, 0.5, 130), _mat_grass)
+	# Expanded 220x220 textured grass terrain
+	_create_static_box_mat("Ground", Vector3(0, -0.25, 0), Vector3(220, 0.5, 220), _mat_grass)
 
-	# City Center & Main Avenues
-	_create_visual_box_mat("RoadNorthSouth", Vector3(0, 0.015, -2), Vector3(5.2, 0.03, 90), _mat_asphalt)
-	_create_visual_box_mat("RoadEastWest", Vector3(0, 0.015, 0), Vector3(92, 0.03, 5.2), _mat_asphalt)
+	# City Center core (not every road leads here!)
+	_create_visual_box_mat("RoadNorthSouth", Vector3(0, 0.015, 0), Vector3(5.2, 0.03, 52), _mat_asphalt)
+	_create_visual_box_mat("RoadEastWest", Vector3(0, 0.015, 0), Vector3(60, 0.03, 5.2), _mat_asphalt)
 	_create_visual_box_mat("TownSquarePlaza", Vector3(0, 0.02, 0), Vector3(12, 0.04, 12), _mat_stone)
 
 	# Neighborhood & Service Loop Roads
@@ -118,17 +118,30 @@ func _build_town_geometry() -> void:
 	_create_visual_box_mat("SouthNeighborhoodRoad", Vector3(-14, 0.015, 24), Vector3(32, 0.03, 4.2), _mat_asphalt)
 	_create_visual_box_mat("NorthServiceConnector", Vector3(0, 0.015, -24), Vector3(60, 0.03, 4.2), _mat_asphalt)
 
+	# Branching District Roads (irregular, independent of Town Square)
+	_create_visual_box_mat("NorthHighwayConnector", Vector3(-12, 0.015, -52), Vector3(4.8, 0.03, 56), _mat_asphalt)
+	_create_visual_box_mat("MallParkway", Vector3(56, 0.015, 0), Vector3(56, 0.03, 4.8), _mat_asphalt)
+	_create_visual_box_mat("MallEastBypass", Vector3(82, 0.015, -40), Vector3(4.6, 0.03, 82), _mat_asphalt)
+	_create_visual_box_mat("WestSuburbanBranch", Vector3(-47, 0.015, 18), Vector3(38, 0.03, 4.0), _mat_asphalt)
+	_create_visual_box_mat("WestOutskirtLane", Vector3(-64, 0.015, 14), Vector3(4.0, 0.03, 54), _mat_asphalt)
+	_create_visual_box_mat("SouthWoodsDrive", Vector3(-8, 0.015, 46), Vector3(4.2, 0.03, 44), _mat_asphalt)
+	_create_visual_box_mat("WoodlandParkRoad", Vector3(14, 0.015, 68), Vector3(48, 0.03, 4.2), _mat_asphalt)
+
 	var line_mat := Mats.make_flat_material(Color(0.85, 0.82, 0.65), 0.8)
-	for i in range(-40, 42, 4):
+	for i in range(-24, 26, 4):
 		if abs(i) > 6:
 			_create_visual_box_mat("LineNS_%d" % i, Vector3(0, 0.035, float(i)), Vector3(0.18, 0.01, 1.8), line_mat)
 			_create_visual_box_mat("LineEW_%d" % i, Vector3(float(i), 0.035, 0), Vector3(1.8, 0.01, 0.18), line_mat)
+	for mx in range(32, 82, 5):
+		_create_visual_box_mat("LineMall_%d" % mx, Vector3(float(mx), 0.035, 0), Vector3(2.0, 0.01, 0.18), line_mat)
+	for nz in range(-76, -26, 5):
+		_create_visual_box_mat("LineHwyConn_%d" % nz, Vector3(-12, 0.035, float(nz)), Vector3(0.18, 0.01, 2.0), line_mat)
 
 	# Zebra crosswalks around Town Square
 	_build_crosswalks()
 
-	# 4-Lane Northern Highway (ready for future vehicles)
-	_build_highway(Vector3(0, 0, -48))
+	# 4-Lane Northern Highway (at z = -80)
+	_build_highway(Vector3(0, 0, -80))
 
 	# City Center: Multi-tiered fountain, benches, planters, detailed lampposts
 	_build_town_square()
@@ -175,9 +188,11 @@ func _build_town_geometry() -> void:
 	_build_hospital(Vector3(38.5, 0, -14))
 	_create_walkway(Vector3(34.0, 0, -14), Vector3(30.1, 0, -14))
 
-	# Willow Park & Willow Lake
+	# Willow Park, Willow Lake, Grandview Mall & Woodland Park
 	_build_park(Vector3(15, 0, 21.5))
 	_build_lake(Vector3(42, 0, 29))
+	_build_shopping_mall(Vector3(64, 0, -18))
+	_build_woodland_park(Vector3(10, 0, 52))
 
 	# Streetlights along paths (varied, non-repetitive placement), tree biomes, bushes, and grass
 	_build_path_streetlights()
@@ -186,23 +201,107 @@ func _build_town_geometry() -> void:
 
 func _build_highway(pos: Vector3) -> void:
 	# 4-lane highway surface, median barrier, lane markings, and guardrails
-	_create_visual_box_mat("HighwayDeck", pos + Vector3(0, 0.02, 0), Vector3(128, 0.04, 11.0), _mat_asphalt)
-	_create_static_box_mat("HighwayMedian", pos + Vector3(0, 0.25, 0), Vector3(128, 0.5, 0.6), _mat_stone)
+	_create_visual_box_mat("HighwayDeck", pos + Vector3(0, 0.02, 0), Vector3(216, 0.04, 11.0), _mat_asphalt)
+	_create_static_box_mat("HighwayMedian", pos + Vector3(0, 0.25, 0), Vector3(216, 0.5, 0.6), _mat_stone)
 
 	var yellow_mat := Mats.make_flat_material(Color(0.95, 0.78, 0.20), 0.8)
 	var white_mat := Mats.make_flat_material(Color(0.92, 0.92, 0.92), 0.8)
-	_create_visual_box_mat("HighwayYellowN", pos + Vector3(0, 0.045, -0.5), Vector3(128, 0.01, 0.14), yellow_mat)
-	_create_visual_box_mat("HighwayYellowS", pos + Vector3(0, 0.045, 0.5), Vector3(128, 0.01, 0.14), yellow_mat)
+	_create_visual_box_mat("HighwayYellowN", pos + Vector3(0, 0.045, -0.5), Vector3(216, 0.01, 0.14), yellow_mat)
+	_create_visual_box_mat("HighwayYellowS", pos + Vector3(0, 0.045, 0.5), Vector3(216, 0.01, 0.14), yellow_mat)
 
-	for hx in range(-60, 62, 6):
+	for hx in range(-104, 106, 6):
 		_create_visual_box_mat("HwDashN_%d" % hx, pos + Vector3(float(hx), 0.045, -2.75), Vector3(2.5, 0.01, 0.16), white_mat)
 		_create_visual_box_mat("HwDashS_%d" % hx, pos + Vector3(float(hx), 0.045, 2.75), Vector3(2.5, 0.01, 0.16), white_mat)
 
-	# Guardrails along north edge and south edge (with opening at x=0 for main avenue)
-	_create_static_box_mat("HighwayRailNorth", pos + Vector3(0, 0.35, -5.6), Vector3(128, 0.55, 0.25), _mat_iron)
-	_create_static_box_mat("HighwayRailSouthW", pos + Vector3(-34, 0.35, 5.6), Vector3(58, 0.55, 0.25), _mat_iron)
-	_create_static_box_mat("HighwayRailSouthE", pos + Vector3(34, 0.35, 5.6), Vector3(58, 0.55, 0.25), _mat_iron)
+	# Guardrails along north edge and south edge (with openings at x=-12 and x=82)
+	_create_static_box_mat("HighwayRailNorth", pos + Vector3(0, 0.35, -5.6), Vector3(216, 0.55, 0.25), _mat_iron)
+	_create_static_box_mat("HighwayRailSouthW", pos + Vector3(-61, 0.35, 5.6), Vector3(92, 0.55, 0.25), _mat_iron)
+	_create_static_box_mat("HighwayRailSouthM", pos + Vector3(35, 0.35, 5.6), Vector3(88, 0.55, 0.25), _mat_iron)
+	_create_static_box_mat("HighwayRailSouthE", pos + Vector3(96, 0.35, 5.6), Vector3(22, 0.55, 0.25), _mat_iron)
 	_add_location_label("Northern Highway", pos + Vector3(0, 2.4, 0))
+
+
+func _build_shopping_mall(pos: Vector3) -> void:
+	var root := _make_building_root("GrandviewMall", pos, 0.0)
+	var facade_mat := Mats.make_textured_material(Color(0.84, 0.82, 0.78), 0.78, 0.05, 0.08, 1.2)
+	var trim_mat := Mats.make_textured_material(Color(0.24, 0.28, 0.34), 0.65, 0.2, 0.10, 1.0)
+
+	# Main mall hall + left & right wings + skylight roof
+	_add_local_static_box(root, Vector3(0, 3.0, -2.0), Vector3(22.0, 6.0, 11.0), facade_mat)
+	_add_local_static_box(root, Vector3(-13.5, 2.4, -0.5), Vector3(7.0, 4.8, 9.0), facade_mat)
+	_add_local_static_box(root, Vector3(13.5, 2.4, -0.5), Vector3(7.0, 4.8, 9.0), facade_mat)
+	_add_local_visual_box(root, Vector3(0, 6.2, -2.0), Vector3(14.0, 0.6, 5.5), _mat_glass)
+	_add_local_visual_box(root, Vector3(0, 6.05, -2.0), Vector3(22.6, 0.35, 11.6), trim_mat)
+
+	# Central double-height glass atrium entrance
+	_add_local_visual_box(root, Vector3(0, 2.4, 3.6), Vector3(7.2, 4.6, 0.2), _mat_glass)
+	_add_local_visual_box(root, Vector3(0, 4.9, 4.3), Vector3(9.0, 0.4, 2.0), trim_mat)
+
+	# Colorful storefront signs along the mall front
+	var sign_colors := [Color(0.92, 0.32, 0.28), Color(0.22, 0.64, 0.88), Color(0.94, 0.72, 0.20), Color(0.32, 0.74, 0.48)]
+	var sign_x := [-13.5, -6.5, 6.5, 13.5]
+	for i in range(4):
+		var s_mat := Mats.make_flat_material(sign_colors[i], 0.4, 0.1, 0.45)
+		_add_local_visual_box(root, Vector3(sign_x[i], 3.8, 4.1), Vector3(4.2, 0.75, 0.2), s_mat)
+
+	# Large paved parking lot out front with painted stalls
+	_add_local_visual_box(root, Vector3(0, 0.025, 10.5), Vector3(32.0, 0.04, 10.5), _mat_asphalt)
+	var line_mat := Mats.make_flat_material(Color(0.90, 0.90, 0.86), 0.8)
+	for sx in range(-12, 14, 3):
+		_add_local_visual_box(root, Vector3(float(sx), 0.05, 11.8), Vector3(0.14, 0.01, 3.4), line_mat)
+		_add_local_visual_box(root, Vector3(float(sx), 0.05, 7.6), Vector3(0.14, 0.01, 3.0), line_mat)
+
+	_create_lamppost(pos + Vector3(-14, 0, 15.0), PI)
+	_create_lamppost(pos + Vector3(14, 0, 15.0), PI)
+	_create_bush(pos + Vector3(-6.0, 0, 4.8), 0.85, Color(0.18, 0.48, 0.22))
+	_create_bush(pos + Vector3(6.0, 0, 4.8), 0.85, Color(0.18, 0.48, 0.22))
+	_add_location_label("Grandview Mall", pos + Vector3(0, 7.4, 0))
+
+
+func _build_woodland_park(pos: Vector3) -> void:
+	var lawn_mat := Mats.make_textured_material(Color(0.19, 0.45, 0.22), 0.95, 0.0, 0.09, 1.3)
+	_create_visual_box_mat("WoodlandLawn", pos + Vector3(0, 0.02, 0), Vector3(36, 0.04, 28), lawn_mat)
+
+	# Irregular winding gravel/stone pathways (not a rigid grid!)
+	var p0 := pos + Vector3(-17, 0, 12)
+	var p1 := pos + Vector3(-7, 0, 5)
+	var p2 := pos + Vector3(2, 0, 1)
+	var p3 := pos + Vector3(11, 0, -6)
+	var p4 := pos + Vector3(16, 0, -12)
+	var p5 := pos + Vector3(-4, 0, -9)
+	_create_walkway(p0, p1)
+	_create_walkway(p1, p2)
+	_create_walkway(p2, p3)
+	_create_walkway(p3, p4)
+	_create_walkway(p1, p5)
+
+	# Wooden Gazebo at the heart of the park
+	_create_visual_box_mat("GazeboDeck", p2 + Vector3(0, 0.14, 0), Vector3(4.2, 0.28, 4.2), _mat_wood)
+	for gx in [-1.7, 1.7]:
+		for gz in [-1.7, 1.7]:
+			_create_static_box_mat("GazeboPost", p2 + Vector3(gx, 1.4, gz), Vector3(0.24, 2.5, 0.24), _mat_dark_wood)
+	_add_gable_roof(_nav_region, p2 + Vector3(0, 3.3, 0), Vector3(4.8, 1.4, 4.8), _mat_dark_wood)
+
+	# Small duck pond
+	var pond_water := Mats.make_flat_material(Color(0.20, 0.54, 0.78), 0.1, 0.1, 0.2)
+	_create_visual_box_mat("ParkPondShore", pos + Vector3(-9, 0.025, -6), Vector3(7.4, 0.04, 5.6), _mat_stone)
+	_create_static_box_mat("ParkPondWater", pos + Vector3(-9, 0.10, -6), Vector3(6.0, 0.20, 4.2), pond_water)
+
+	_create_bench(p1 + Vector3(1.5, 0, -1.6), 0.4)
+	_create_bench(p3 + Vector3(-1.4, 0, 1.8), -0.5)
+	_create_lamppost(p1 + Vector3(-1.6, 0, 1.4), 0.6)
+	_create_lamppost(p3 + Vector3(1.6, 0, -1.4), -2.2)
+
+	# Irregular clusters of birch, oak, and bushes inside the park
+	_create_birch_tree(pos + Vector3(-13, 0, -10), 1.1)
+	_create_birch_tree(pos + Vector3(-11, 0, -1), 0.95)
+	_create_oak_tree(pos + Vector3(8, 0, 9), 1.2)
+	_create_oak_tree(pos + Vector3(14, 0, 4), 1.05)
+	_create_spruce_tree(pos + Vector3(-14, 0, 8), 1.1)
+	_create_spruce_tree(pos + Vector3(13, 0, -9), 1.25)
+	_create_flowerbed(p2 + Vector3(3.4, 0, 2.2))
+	_create_flowerbed(p5 + Vector3(2.2, 0, -1.8))
+	_add_location_label("Woodland Park", pos + Vector3(0, 4.8, 0))
 
 
 func _build_police_station(pos: Vector3) -> void:
@@ -518,62 +617,131 @@ func _build_path_streetlights() -> void:
 		[Vector3(25.4, 0, -11.0), PI * 0.5],
 		[Vector3(29.5, 0, 23.0), -PI * 0.5],
 		[Vector3(-10.0, 0, 21.4), 0.0],
+		[Vector3(-14.8, 0, -42.0), PI * 0.5],
+		[Vector3(-9.2, 0, -64.0), -PI * 0.5],
+		[Vector3(38.0, 0, -2.8), 0.0],
+		[Vector3(-42.0, 0, 15.5), 0.0],
+		[Vector3(-61.5, 0, 4.0), -PI * 0.5],
+		[Vector3(-5.5, 0, 44.0), -PI * 0.5],
+		[Vector3(18.0, 0, 65.5), 0.0],
 	]
 	for item in lamps:
 		_create_lamppost(item[0], item[1])
 
 
+func _is_clear_for_foliage(px: float, pz: float) -> bool:
+	# Keep clear of roads, highway, Town Square, Mall, Hospital, Police, Lake, and house plots
+	if pz < -72.0:
+		return false
+	if absf(px) < 4.5 and absf(pz) < 28.0:
+		return false
+	if absf(pz) < 4.5 and px > -30.0 and px < 85.0:
+		return false
+	if absf(px + 28.0) < 4.0 and pz > -26.0 and pz < 34.0:
+		return false
+	if absf(px - 28.0) < 4.0 and pz > -26.0 and pz < 34.0:
+		return false
+	if absf(pz + 24.0) < 4.0 and px > -31.0 and px < 31.0:
+		return false
+	if absf(pz - 24.0) < 4.0 and px > -31.0 and px < 4.0:
+		return false
+	if absf(px + 12.0) < 4.2 and pz < -22.0 and pz > -78.0:
+		return false
+	if absf(px - 82.0) < 4.2 and pz < 4.0 and pz > -78.0:
+		return false
+	if absf(pz - 18.0) < 3.8 and px > -67.0 and px < -26.0:
+		return false
+	if absf(px + 64.0) < 3.8 and pz > -14.0 and pz < 42.0:
+		return false
+	if absf(px + 8.0) < 3.8 and pz > 22.0 and pz < 70.0:
+		return false
+	if absf(pz - 68.0) < 3.8 and px > -10.0 and px < 40.0:
+		return false
+	# Keep clear of central buildings, Mall, Hospital, Police, Lake, and Woodland Park
+	if px > -23.0 and px < 24.0 and pz > -22.0 and pz < 36.0:
+		return false
+	if px > 42.0 and px < 86.0 and pz > -28.0 and pz < 2.0:
+		return false
+	if px > 29.0 and px < 56.0 and pz > 15.0 and pz < 42.0:
+		return false
+	if px > -44.0 and px < -30.0 and pz > -21.0 and pz < 35.0:
+		return false
+	if px > 31.0 and px < 46.0 and pz > -21.0 and pz < -7.0:
+		return false
+	if px > -9.0 and px < 29.0 and pz > 37.0 and pz < 67.0:
+		return false
+	return true
+
+
 func _build_biomes_and_foliage() -> void:
-	# 1. Northern / Northeastern Spruce & Pine Biome
-	var spruce_spots := [
-		Vector3(-48, 0, -34), Vector3(-42, 0, -38), Vector3(-34, 0, -35), Vector3(-24, 0, -37),
-		Vector3(-12, 0, -36), Vector3(11, 0, -36), Vector3(22, 0, -38), Vector3(32, 0, -34),
-		Vector3(44, 0, -36), Vector3(52, 0, -32), Vector3(50, 0, -22), Vector3(53, 0, -10),
-		Vector3(-50, 0, -22), Vector3(-52, 0, -8),
-	]
-	for i in range(spruce_spots.size()):
-		var scale_f := 0.9 + float(i % 3) * 0.22
-		_create_spruce_tree(spruce_spots[i], scale_f)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 202612
 
-	# 2. Southeastern Birch Grove (near Willow Lake & Willow Park)
-	var birch_spots := [
-		Vector3(26, 0, 34), Vector3(34, 0, 41), Vector3(44, 0, 42), Vector3(54, 0, 36),
-		Vector3(55, 0, 22), Vector3(52, 0, 12), Vector3(35, 0, 12), Vector3(22, 0, 31),
-	]
-	for i in range(birch_spots.size()):
-		_create_birch_tree(birch_spots[i], 0.95 + float(i % 2) * 0.2)
+	# 1. Irregular dense tree biomes across the 220x220 world (110+ trees)
+	var placed_trees := 0
+	var attempts := 0
+	while placed_trees < 115 and attempts < 800:
+		attempts += 1
+		var tx := rng.randf_range(-100.0, 100.0)
+		var tz := rng.randf_range(-70.0, 98.0)
+		if not _is_clear_for_foliage(tx, tz):
+			continue
+		var scale_f := rng.randf_range(0.82, 1.42)
+		# Biome selection by region with natural blending
+		if tz < -28.0:
+			if rng.randf() < 0.8:
+				_create_spruce_tree(Vector3(tx, 0, tz), scale_f)
+			else:
+				_create_oak_tree(Vector3(tx, 0, tz), scale_f)
+		elif tx > 18.0 and tz > 8.0:
+			if rng.randf() < 0.72:
+				_create_birch_tree(Vector3(tx, 0, tz), scale_f)
+			else:
+				_create_oak_tree(Vector3(tx, 0, tz), scale_f)
+		else:
+			var roll := rng.randf()
+			if roll < 0.65:
+				_create_oak_tree(Vector3(tx, 0, tz), scale_f)
+			elif roll < 0.85:
+				_create_birch_tree(Vector3(tx, 0, tz), scale_f)
+			else:
+				_create_spruce_tree(Vector3(tx, 0, tz), scale_f)
+		placed_trees += 1
 
-	# 3. Neighborhood & Western Oak Trees
-	var oak_spots := [
-		Vector3(-22, 0, -16), Vector3(-46, 0, 4), Vector3(-47, 0, 22), Vector3(-45, 0, 36),
-		Vector3(-24, 0, 36), Vector3(-6, 0, 36), Vector3(8, 0, 35), Vector3(-8, 0, 16),
-		Vector3(14, 0, -6), Vector3(24, 0, -16),
-	]
-	for i in range(oak_spots.size()):
-		_create_oak_tree(oak_spots[i], 0.95 + float(i % 3) * 0.15)
-
-	# 4. Bushes around services, lake shore, and neighborhood corners
-	var bush_spots := [
+	# 2. Bushes around buildings, roadsides, and woodland edges (65+ bushes)
+	var fixed_bushes := [
 		Vector3(-33.5, 0, -18.0), Vector3(-33.5, 0, -10.0), Vector3(34.5, 0, -18.5),
 		Vector3(34.5, 0, -9.5), Vector3(29.5, 0, 31.5), Vector3(31.5, 0, 19.5),
 		Vector3(-19.5, 0, 13.0), Vector3(-11.0, 0, 13.0), Vector3(-21.5, 0, -6.5),
 		Vector3(21.5, 0, 7.5), Vector3(12.5, 0, -11.5),
 	]
-	for i in range(bush_spots.size()):
+	for i in range(fixed_bushes.size()):
 		var col := Color(0.16, 0.45, 0.20) if i % 2 == 0 else Color(0.22, 0.50, 0.24)
-		_create_bush(bush_spots[i], 0.75 + float(i % 2) * 0.2, col)
+		_create_bush(fixed_bushes[i], 0.75 + float(i % 2) * 0.2, col)
 
-	# 5. Grass tufts scattered across open lawns
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 42024
-	for _g in range(55):
-		var gx := rng.randf_range(-52.0, 52.0)
-		var gz := rng.randf_range(-40.0, 42.0)
-		if absf(gx) < 5.0 or absf(gz) < 5.0 or (gx > 28.0 and gz > 16.0):
+	var placed_bushes := 0
+	var b_attempts := 0
+	while placed_bushes < 58 and b_attempts < 400:
+		b_attempts += 1
+		var bx := rng.randf_range(-96.0, 96.0)
+		var bz := rng.randf_range(-68.0, 95.0)
+		if not _is_clear_for_foliage(bx, bz):
 			continue
-		if absf(gx + 28.0) < 4.5 or absf(gx - 28.0) < 4.5 or absf(gz + 24.0) < 4.5 or absf(gz - 24.0) < 4.5:
+		var col := Color(0.15, 0.43, 0.20) if placed_bushes % 2 == 0 else Color(0.22, 0.52, 0.24)
+		_create_bush(Vector3(bx, 0, bz), rng.randf_range(0.65, 1.15), col)
+		placed_bushes += 1
+
+	# 3. Grass tufts scattered across open fields (180+ tufts)
+	var placed_grass := 0
+	var g_attempts := 0
+	while placed_grass < 185 and g_attempts < 900:
+		g_attempts += 1
+		var gx := rng.randf_range(-100.0, 100.0)
+		var gz := rng.randf_range(-70.0, 98.0)
+		if not _is_clear_for_foliage(gx, gz):
 			continue
 		_create_grass_tuft(Vector3(gx, 0, gz))
+		placed_grass += 1
 
 
 func _create_flowerbed(pos: Vector3) -> void:

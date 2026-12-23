@@ -2,11 +2,11 @@ extends Node3D
 
 ## Controllable 3D RTS-style camera rig (WASD/Arrows pan, Right-drag or Q/E rotate, Wheel zoom).
 
-@export var pan_speed: float = 24.0
+@export var pan_speed: float = 32.0
 @export var rotate_speed: float = 1.8
-@export var zoom_step: float = 3.5
+@export var zoom_step: float = 5.0
 @export var min_zoom: float = 8.0
-@export var max_zoom: float = 72.0
+@export var max_zoom: float = 110.0
 
 var _target_zoom: float = 22.0
 var _rotating: bool = false
@@ -52,8 +52,8 @@ func _process(delta: float) -> void:
 		var forward := Vector3(sin(rotation.y), 0.0, cos(rotation.y))
 		var right := Vector3(cos(rotation.y), 0.0, -sin(rotation.y))
 		var offset := (forward * move_input.y + right * move_input.x) * pan_speed * delta
-		global_position.x = clampf(global_position.x + offset.x, -58.0, 58.0)
-		global_position.z = clampf(global_position.z + offset.z, -58.0, 58.0)
+		global_position.x = clampf(global_position.x + offset.x, -100.0, 100.0)
+		global_position.z = clampf(global_position.z + offset.z, -100.0, 100.0)
 
 	if Input.is_key_pressed(KEY_Q):
 		rotation.y += rotate_speed * delta

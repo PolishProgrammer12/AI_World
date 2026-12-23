@@ -85,6 +85,18 @@ def create_default_locations() -> list[LocationInfo]:
             category="house",
             position=Vec3(x=-35.0, y=0.0, z=14.0),
         ),
+        LocationInfo(
+            id="shopping_mall",
+            name="Grandview Mall",
+            category="shop",
+            position=Vec3(x=64.0, y=0.0, z=-6.0),
+        ),
+        LocationInfo(
+            id="woodland_park",
+            name="Woodland Park",
+            category="park",
+            position=Vec3(x=10.0, y=0.0, z=56.0),
+        ),
     ]
 
 
