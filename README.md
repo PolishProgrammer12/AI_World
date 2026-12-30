@@ -197,6 +197,23 @@ Open `godot-game/project.godot` in Godot 4.3+ (tested on **Godot 4.8**) and pres
     - **Rich Luxury Sports Car** (metallic red, panoramic glass, rear spoiler, twin exhausts) on the City Center & Mall Parkway loop.
     - **Poor Beater Car** (faded paint, mismatched primer hood/door, rusty bumpers/rims) on the West Suburban & Neighborhood loop.
 
+### Milestone 5 (Part 2): `2000×2000` Island World, Traffic Physics, Injury Drama, Districts, Mountains & Tunnels
+- **`2000×2000` Ocean, `1250×1250` Main Island & Distant Islands** (`godot-game/environments/TownWorld.gd`, `godot-game/scripts/CameraController.gd`):
+  - Replaced the square terrain with a `2000 × 2000` ocean base, a `1250 × 1250` organic multi-lobe main island with sandy beaches, and 5 distant islands visible across the water.
+  - Added a circular camera boundary limit (`max_camera_radius = 640.0`, `max_zoom = 300.0`, `pan_speed = 75.0`).
+- **Curved Highway, Tunnels, Hills & Mountains** (`godot-game/environments/TownWorld.gd`):
+  - Replaced the straight highway with `_build_curved_highway()` winding across the island.
+  - Added terraced green **hills/plateaus**, a snow-capped **mountain range** along the northern/eastern ridge, and **2 concrete road tunnels** with glowing orange interior lights.
+- **Redesigned City Districts**:
+  - **City Center**: Added 3 glass skyscrapers (**Apex Tower**, **Horizon Tower**, **Civic Spire**) around Town Square.
+  - **Medium Residential & Business Ring**: Added **Sunset Apartments** (2 blocks), **Metro Tech Hub**, and **Commerce Plaza**.
+  - **Three Separate Suburban Branch Roads (10 Houses)**: West cul-de-sac (4 houses), South cul-de-sac (3 houses), and Northeast cul-de-sac (3 houses).
+  - **Industrial District**: Added **Steel Foundry** with twin smokestacks, **Warehouses A & B**, and shipping containers along an industrial access road.
+- **Traffic Physics, CO₂ Exhaust, Obstacle Avoidance & Pedestrian Injury Drama** (`godot-game/scripts/Vehicle.gd`, `godot-game/characters/Inhabitant.gd`, `backend/api/routes.py`):
+  - Upgraded `Vehicle.gd` with speed limits (`7.0`–`11.5`), acceleration/braking, brightening brake lights, **traffic congestion** queueing (`14m` sensor), `PhysicsRayQueryParameters3D` **static obstacle avoidance** (never clips buildings/poles), tight `0.06` curve tangents + dense road-line waypoints, and **CO₂ `CPUParticles3D` exhaust** scaled by vehicle class.
+  - Added **pedestrian impact detection** (`pedestrian_injured`), visible **red injury wrap**, **45% limping speed**, dramatic floating reactions (`! INJURED !`, `"OMG! Are you okay?!"`), and backend hospital re-routing + **DRAMA** world events.
+
+
 
 
 

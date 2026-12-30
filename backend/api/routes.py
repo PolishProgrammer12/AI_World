@@ -279,6 +279,36 @@ async def simulation_websocket(websocket: WebSocket) -> None:
                     await websocket.send_json(
                         {"type": "inhabitant_teleported", "data": updated.model_dump()}
                     )
+            elif msg_type == "pedestrian_injured":
+                char_id = str(msg.get("character_id", ""))
+                vehicle = str(msg.get("vehicle", "Vehicle"))
+                inhabitant = world_manager.inhabitants.get(char_id)
+                if inhabitant is not None:
+                    inhabitant.needs.comfort = max(0.0, round(inhabitant.needs.comfort - 35.0, 1))
+                    inhabitant.needs.happiness = max(0.0, round(inhabitant.needs.happiness - 25.0, 1))
+                    inhabitant.current_action = "travel"
+                    inhabitant.target_location = "hospital"
+                    inhabitant.current_activity = "Limping to Town Hospital"
+                    inhabitant.decision_reason = f"Injured by {vehicle}"
+                    inhabitant.decision_source = "event"
+                    inhabitant.busy_until_minute = world_manager.time_of_day_minutes + 30.0
+                    world_manager.memory_manager.record_activity_memory(
+                        character_id=char_id,
+                        summary=f"Was hit by a {vehicle} and had to go to Town Hospital!",
+                        day=world_manager.day,
+                        time_minutes=world_manager.time_of_day_minutes,
+                        location_id=inhabitant.current_location,
+                        importance=9,
+                    )
+                    world_manager.memory_manager.sync_character_state(inhabitant)
+                    event = world_manager.memory_manager.log_event(
+                        day=world_manager.day,
+                        time_minutes=world_manager.time_of_day_minutes,
+                        event_type="accident",
+                        description=f"DRAMA: {inhabitant.name} was hit by a {vehicle} and is heading to Town Hospital!",
+                    )
+                    await world_manager._broadcast_json({"type": "world_event", "data": event.model_dump()})
+                    await world_manager._broadcast_json({"type": "inhabitant_updated", "data": inhabitant.model_dump()})
             elif msg_type == "inhabitant_sync":
                 pos = msg.get("position") or {}
                 updated = world_manager.update_inhabitant_position(

@@ -179,6 +179,14 @@ func send_inhabitant_sync(character_id: String, pos: Vector3, arrived: bool) -> 
 	})
 
 
+func send_pedestrian_injured(character_id: String, vehicle_label: String) -> void:
+	send_ws_json({
+		"type": "pedestrian_injured",
+		"character_id": character_id,
+		"vehicle": vehicle_label,
+	})
+
+
 func _handle_ws_message(msg: Dictionary) -> void:
 	var msg_type: String = str(msg.get("type", ""))
 	var data: Variant = msg.get("data", {})

@@ -17,6 +17,10 @@ var _arrived_emitted: bool = false
 var _anim_time: float = 0.0
 var _stuck_timer: float = 0.0
 var _last_progress_pos: Vector3 = Vector3.ZERO
+var _injured_timer: float = 0.0
+var _knockdown_timer: float = 0.0
+var _drama_timer: float = 0.0
+var _drama_text: String = ""
 
 var _nav_agent: NavigationAgent3D
 var _visual_root: Node3D
@@ -25,6 +29,7 @@ var _right_arm: MeshInstance3D
 var _left_leg: MeshInstance3D
 var _right_leg: MeshInstance3D
 var _selection_ring: MeshInstance3D
+var _injury_bandage: MeshInstance3D
 var _name_label: Label3D
 
 
@@ -114,6 +119,25 @@ func teleport_to(target_pos: Vector3) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if _drama_timer > 0.0:
+		_drama_timer -= delta
+		if _drama_timer <= 0.0:
+			_drama_text = ""
+			_update_label()
+
+	if _injured_timer > 0.0:
+		_injured_timer -= delta
+		if _injured_timer <= 0.0 and _injury_bandage != null:
+			_injury_bandage.visible = false
+			_update_label()
+
+	if _knockdown_timer > 0.0:
+		_knockdown_timer -= delta
+		_visual_root.rotation.z = lerpf(_visual_root.rotation.z, 1.1, minf(1.0, delta * 8.0))
+		if _knockdown_timer <= 0.0:
+			_visual_root.rotation.z = 0.0
+		return
+
 	if _paused or _nav_agent == null:
 		_animate_idle(delta)
 		return
@@ -144,12 +168,17 @@ func _physics_process(delta: float) -> void:
 	direction.y = 0.0
 	if direction.length() > 0.05:
 		var dir_norm := direction.normalized()
-		velocity = dir_norm * move_speed * _speed_multiplier
+		var injury_mult := 0.45 if _injured_timer > 0.0 else 1.0
+		velocity = dir_norm * move_speed * _speed_multiplier * injury_mult
 		move_and_slide()
 
 		var target_yaw := atan2(dir_norm.x, dir_norm.z)
 		_visual_root.rotation.y = lerp_angle(_visual_root.rotation.y, target_yaw, minf(1.0, delta * 10.0))
-		_animate_walk(delta * _speed_multiplier)
+		if _injured_timer > 0.0:
+			_visual_root.rotation.z = sin(_anim_time) * 0.14  # Visible limp!
+		else:
+			_visual_root.rotation.z = lerpf(_visual_root.rotation.z, 0.0, minf(1.0, delta * 8.0))
+		_animate_walk(delta * _speed_multiplier * injury_mult)
 	else:
 		velocity = Vector3.ZERO
 		_animate_idle(delta)
@@ -279,6 +308,12 @@ func _build_stylized_rig(body_color: Color, occupation: String, age: int) -> voi
 
 	_add_occupation_accessories(occupation)
 
+	# Visible red injury wrap (hidden until hit by a vehicle)
+	var band_mat := Mats.make_flat_material(Color(0.92, 0.14, 0.14), 0.5, 0.0, 0.45)
+	_injury_bandage = _make_box(Vector3(0, 0.98, 0), Vector3(0.52, 0.18, 0.42), band_mat)
+	_injury_bandage.visible = false
+	_visual_root.add_child(_injury_bandage)
+
 	# Selection ring
 	_selection_ring = MeshInstance3D.new()
 	var ring_mesh := TorusMesh.new()
@@ -393,9 +428,33 @@ func _animate_idle(delta: float) -> void:
 	_visual_root.position.y = lerpf(_visual_root.position.y, 0.0, minf(1.0, delta * 8.0))
 
 
+func trigger_car_hit(vehicle_label: String) -> void:
+	_injured_timer = 15.0
+	_knockdown_timer = 1.6
+	_drama_timer = 7.0
+	_drama_text = "! INJURED (Hit by %s) !" % vehicle_label
+	if _injury_bandage != null:
+		_injury_bandage.visible = true
+	_update_label()
+
+
+func show_drama_reaction(reaction: String, duration: float = 4.5) -> void:
+	_drama_text = reaction
+	_drama_timer = duration
+	_update_label()
+
+
 func _update_label() -> void:
 	if _name_label == null:
 		return
 	var char_name := str(_profile.get("name", character_id))
 	var activity := str(_profile.get("current_activity", ""))
-	_name_label.text = "%s\n%s" % [char_name, activity]
+	if not _drama_text.is_empty():
+		_name_label.modulate = Color(1.0, 0.25, 0.25, 1.0)
+		_name_label.text = "%s\n%s" % [char_name, _drama_text]
+	elif _injured_timer > 0.0:
+		_name_label.modulate = Color(1.0, 0.45, 0.35, 1.0)
+		_name_label.text = "%s [INJURED]\n%s" % [char_name, activity]
+	else:
+		_name_label.modulate = Color(1, 1, 1, 0.85)
+		_name_label.text = "%s\n%s" % [char_name, activity]

@@ -113,8 +113,8 @@ func _init_shared_materials() -> void:
 
 
 func _build_town_geometry() -> void:
-	# Expanded 1000x1000 textured grass terrain
-	_create_static_box_mat("Ground", Vector3(0, -0.25, 0), Vector3(1000, 0.5, 1000), _mat_grass)
+	# 2000x2000 Ocean Base + 1250x1250 Organic Non-Square Main Island + Distant Islands
+	_build_ocean_and_islands()
 
 	# Realistic City Center Avenues (6m asphalt + 2.2m raised sidewalks = 10.4m total width)
 	_create_visual_box_mat("SidewalkNS", Vector3(0, 0.011, 0), Vector3(10.4, 0.022, 56), _mat_stone)
@@ -152,52 +152,46 @@ func _build_town_geometry() -> void:
 	_add_road_nav_blocker(Vector3(-17.5, 0.3, 0), Vector3(17.0, 0.6, 3.4))
 	_add_road_nav_blocker(Vector3(17.5, 0.3, 0), Vector3(17.0, 0.6, 3.4))
 
-	# Branching District Roads (smooth Curve3D splines, fully connected to Highway at z=-110)
+	# 3 Separate Suburban Branch Roads (10 Suburban Houses total, not one big connected grid)
+	# Suburban Branch 1 (West cul-de-sac): 4 suburban houses
 	_build_smooth_road([
-		Vector3(-12, 0, -24),
-		Vector3(-14, 0, -52),
-		Vector3(-10, 0, -82),
-		Vector3(-12, 0, -110),
-	], 5.4, true, true)
+		Vector3(-28, 0, 14),
+		Vector3(-54, 0, 14),
+		Vector3(-82, 0, 14),
+		Vector3(-106, 0, 14),
+	], 4.4, true, false)
 
+	# Suburban Branch 2 (South cul-de-sac): 3 suburban houses
 	_build_smooth_road([
-		Vector3(28, 0, 0),
-		Vector3(48, 0, -1),
-		Vector3(68, 0, 0),
-		Vector3(88, 0, -5),
-		Vector3(94, 0, -32),
-		Vector3(92, 0, -72),
-		Vector3(94, 0, -110),
-	], 5.4, true, true)
+		Vector3(-18, 0, 24),
+		Vector3(-18, 0, 48),
+		Vector3(-18, 0, 74),
+		Vector3(-18, 0, 96),
+	], 4.4, true, false)
 
+	# Suburban Branch 3 (Northeast cul-de-sac): 3 suburban houses
 	_build_smooth_road([
-		Vector3(-28, 0, 18),
-		Vector3(-48, 0, 19),
-		Vector3(-66, 0, 14),
-		Vector3(-68, 0, 0),
-		Vector3(-64, 0, -13),
-		Vector3(-46, 0, -14),
-		Vector3(-28, 0, -14),
-	], 4.6, true, false)
+		Vector3(56, 0, -42),
+		Vector3(56, 0, -68),
+		Vector3(56, 0, -88),
+		Vector3(106, 0, -88),
+	], 4.4, true, false)
 
+	# Industrial Access Road (Southeast Industrial Zone)
 	_build_smooth_road([
-		Vector3(-8, 0, 24),
-		Vector3(-10, 0, 44),
-		Vector3(-7, 0, 62),
-		Vector3(2, 0, 68),
-		Vector3(20, 0, 67),
-		Vector3(31, 0, 56),
-		Vector3(29, 0, 38),
-		Vector3(28, 0, 26),
-	], 4.6, true, true)
+		Vector3(28, 0, 24),
+		Vector3(54, 0, 40),
+		Vector3(80, 0, 56),
+		Vector3(114, 0, 56),
+	], 5.0, true, true)
 
-	# Extra Civic Boulevard connecting City Hall, Fire Station & Public Library
+	# Extra Civic Boulevard connecting City Hall, Fire Station, Business Buildings & Public Library
 	_build_smooth_road([
 		Vector3(-56, 0, -42),
 		Vector3(-28, 0, -42),
 		Vector3(18, 0, -42),
-		Vector3(54, 0, -42),
-		Vector3(92, 0, -42),
+		Vector3(56, 0, -42),
+		Vector3(94, 0, -42),
 	], 4.8, true, true)
 	_build_smooth_road([
 		Vector3(-28, 0, -24),
@@ -206,82 +200,111 @@ func _build_town_geometry() -> void:
 		Vector3(-28, 0, -110),
 	], 4.8, true, true)
 
+	# Northbound Highway Connector
+	_build_smooth_road([
+		Vector3(-12, 0, -24),
+		Vector3(-12, 0, -68),
+		Vector3(-12, 0, -110),
+	], 5.2, true, true)
+
+	# Mall Parkway & East Bypass up to Curved Highway
+	_build_smooth_road([
+		Vector3(28, 0, 0),
+		Vector3(64, 0, 0),
+		Vector3(94, 0, 0),
+		Vector3(94, 0, -42),
+		Vector3(94, 0, -110),
+	], 5.4, true, true)
+
 	# Zebra crosswalks around Town Square & Civic intersections
 	_build_crosswalks()
 
-	# 4-Lane Northern Highway (at z = -110, spanning 960m across the 1000x1000 map)
-	_build_highway(Vector3(0, 0, -110))
+	# Sweeping Curved 4-Lane Highway across the Island + Tunnels & Mountains
+	_build_curved_highway()
+	_build_terrain_hills_and_mountains()
+	_build_tunnel(Vector3(-12, 0, -82), 0.0, 22.0)
+	_build_tunnel(Vector3(-155, 0, -128), -1.32, 26.0)
 
-	# City Center: Multi-tiered fountain, benches, planters, detailed lampposts
+	# City Center: Multi-tiered fountain + 3 Large Skyscraper Towers
 	_build_town_square()
+	_build_skyscraper("Apex Tower", Vector3(-11, 0, -11), 26.0, Color(0.24, 0.38, 0.56))
+	_build_skyscraper("Horizon Tower", Vector3(12, 0, 12), 22.0, Color(0.32, 0.42, 0.52))
+	_build_skyscraper("Civic Spire", Vector3(11, 0, -12), 19.0, Color(0.28, 0.34, 0.44))
 
-	# Residential Neighborhood (well-spaced, clear of roads, with connecting walkways & bushes)
-	_build_cottage("North Cottage", Vector3(-15, 0, -17), Color(0.86, 0.81, 0.72), Color(0.62, 0.26, 0.22), PI)
-	_create_walkway(Vector3(-15, 0, -19.5), Vector3(-15, 0, -21.9))
-	_create_mailbox(Vector3(-13.6, 0, -21.2))
+	# Medium Residential & Business Ring around City Center
+	_build_cottage("North Cottage", Vector3(-15, 0, -18), Color(0.86, 0.81, 0.72), Color(0.62, 0.26, 0.22), PI)
+	_create_walkway(Vector3(-15, 0, -20.5), Vector3(-15, 0, -21.9))
+	_build_cottage("East Residence", Vector3(18, 0, -18), Color(0.76, 0.82, 0.78), Color(0.26, 0.42, 0.56), PI)
+	_create_walkway(Vector3(18, 0, -20.5), Vector3(18, 0, -21.9))
+	_build_villa("South Villa", Vector3(-12, 0, 14.5))
+	_create_walkway(Vector3(-12, 0, 11.2), Vector3(-12, 0, 3.0))
 
-	_build_cottage("East Residence", Vector3(17, 0, -16), Color(0.76, 0.82, 0.78), Color(0.26, 0.42, 0.56), PI)
-	_create_walkway(Vector3(17, 0, -18.5), Vector3(17, 0, -21.9))
-	_create_mailbox(Vector3(18.4, 0, -21.2))
+	_build_apartments(Vector3(16, 0, -56))
+	_create_walkway(Vector3(16, 0, -48), Vector3(16, 0, -44.5))
+	_build_apartments(Vector3(38, 0, -56))
+	_create_walkway(Vector3(38, 0, -48), Vector3(38, 0, -44.5))
+	_build_business_building("Metro Tech Hub", Vector3(-14, 0, -56), Color(0.26, 0.48, 0.64))
+	_create_walkway(Vector3(-14, 0, -48), Vector3(-14, 0, -44.5))
+	_build_business_building("Commerce Plaza", Vector3(68, 0, -56), Color(0.42, 0.36, 0.54))
+	_create_walkway(Vector3(68, 0, -48), Vector3(68, 0, -44.5))
 
-	_build_villa("South Villa", Vector3(-15, 0, 14.5))
-	_create_walkway(Vector3(-15, 0, 11.2), Vector3(-15, 0, 2.6))
-	_create_mailbox(Vector3(-13.4, 0, 4.0))
+	# 10 Suburban Houses along the 3 Separate Suburban Branch Roads
+	# Branch 1 (West, z=14): 4 houses
+	_build_cottage("West Bungalow", Vector3(-39, 0, 6.5), Color(0.88, 0.78, 0.68), Color(0.32, 0.46, 0.34), 0.0)
+	_create_walkway(Vector3(-39, 0, 9.2), Vector3(-39, 0, 11.8))
+	_build_cottage("Maple House", Vector3(-62, 0, 21.5), Color(0.82, 0.84, 0.88), Color(0.45, 0.30, 0.24), PI)
+	_create_walkway(Vector3(-62, 0, 18.8), Vector3(-62, 0, 16.2))
+	_build_cottage("Pine Cottage", Vector3(-84, 0, 6.5), Color(0.84, 0.78, 0.68), Color(0.24, 0.42, 0.28), 0.0)
+	_create_walkway(Vector3(-84, 0, 9.2), Vector3(-84, 0, 11.8))
+	_build_cottage("Birch Cottage", Vector3(-102, 0, 21.5), Color(0.90, 0.84, 0.74), Color(0.52, 0.28, 0.22), PI)
+	_create_walkway(Vector3(-102, 0, 18.8), Vector3(-102, 0, 16.2))
 
-	_build_cottage("West Bungalow", Vector3(-36.5, 0, 11.5), Color(0.88, 0.78, 0.68), Color(0.32, 0.46, 0.34), PI * 0.5)
-	_create_walkway(Vector3(-33.8, 0, 11.5), Vector3(-30.1, 0, 11.5))
-	_create_mailbox(Vector3(-30.8, 0, 12.9))
+	# Branch 2 (South, x=-18): 3 houses
+	_build_cottage("Oak Residence", Vector3(-26, 0, 42), Color(0.86, 0.82, 0.70), Color(0.34, 0.36, 0.48), PI * 0.5)
+	_create_walkway(Vector3(-23.2, 0, 42), Vector3(-20.2, 0, 42))
+	_build_cottage("Cedar House", Vector3(-10, 0, 64), Color(0.82, 0.86, 0.80), Color(0.28, 0.44, 0.38), -PI * 0.5)
+	_create_walkway(Vector3(-12.8, 0, 64), Vector3(-15.8, 0, 64))
+	_build_cottage("Willow House", Vector3(-26, 0, 86), Color(0.88, 0.80, 0.76), Color(0.48, 0.32, 0.28), PI * 0.5)
+	_create_walkway(Vector3(-23.2, 0, 86), Vector3(-20.2, 0, 86))
 
-	_build_cottage("Maple House", Vector3(-36.5, 0, 27.5), Color(0.82, 0.84, 0.88), Color(0.45, 0.30, 0.24), PI * 0.5)
-	_create_walkway(Vector3(-33.8, 0, 27.5), Vector3(-30.1, 0, 27.5))
-	_create_mailbox(Vector3(-30.8, 0, 28.9))
-
-	_build_cottage("Oak Residence", Vector3(-16.5, 0, 31.5), Color(0.86, 0.82, 0.70), Color(0.34, 0.36, 0.48), PI)
-	_create_walkway(Vector3(-16.5, 0, 28.9), Vector3(-16.5, 0, 26.1))
-	_create_mailbox(Vector3(-15.1, 0, 27.0))
+	# Branch 3 (Northeast, z=-88): 3 houses
+	_build_cottage("Meadow Home", Vector3(68, 0, -80), Color(0.85, 0.82, 0.72), Color(0.36, 0.46, 0.30), PI)
+	_create_walkway(Vector3(68, 0, -82.8), Vector3(68, 0, -85.8))
+	_build_cottage("Summit House", Vector3(88, 0, -96), Color(0.80, 0.84, 0.88), Color(0.26, 0.36, 0.52), 0.0)
+	_create_walkway(Vector3(88, 0, -93.2), Vector3(88, 0, -90.2))
+	_build_cottage("Ridge Villa", Vector3(104, 0, -80), Color(0.90, 0.84, 0.76), Color(0.56, 0.30, 0.24), PI)
+	_create_walkway(Vector3(104, 0, -82.8), Vector3(104, 0, -85.8))
 
 	# City Center Workplaces & Shop (all clear of roads, with connecting paths)
 	_build_bakery(Vector3(-17, 0, -6.5))
 	_create_walkway(Vector3(-17, 0, -3.5), Vector3(-17, 0, -2.6))
-
 	_build_workshop(Vector3(17, 0, 7.5))
 	_create_walkway(Vector3(17, 0, 4.2), Vector3(17, 0, 2.6))
+	_build_general_store(Vector3(6.5, 0, -6.5))
+	_create_walkway(Vector3(3.5, 0, -6.5), Vector3(2.6, 0, -6.5))
 
-	_build_general_store(Vector3(8.5, 0, -11.5))
-	_create_walkway(Vector3(5.5, 0, -11.5), Vector3(2.6, 0, -11.5))
-
-	# Town Services: Police Station & Hospital (aligned cleanly with West/East Service Roads)
+	# Town Services & Civic Buildings
 	_build_police_station(Vector3(-37.5, 0, -6.5))
 	_create_walkway(Vector3(-33.5, 0, -6.5), Vector3(-30.1, 0, -6.5))
-
 	_build_hospital(Vector3(38.5, 0, -14))
 	_create_walkway(Vector3(34.0, 0, -14), Vector3(30.1, 0, -14))
-
-	# Willow Park, Willow Lake, Grandview Mall & Woodland Park
-	_build_park(Vector3(15, 0, 21.5))
-	_build_lake(Vector3(42, 0, 29))
-	_build_shopping_mall(Vector3(64, 0, -18))
-	_build_woodland_park(Vector3(10, 0, 52))
-
-	# Expanded Civic, Residential & Highway Buildings (zero road overlap)
 	_build_city_hall(Vector3(-44, 0, -55))
 	_create_walkway(Vector3(-44, 0, -48), Vector3(-44, 0, -44.5))
 	_build_fire_station(Vector3(-44, 0, -31))
 	_create_walkway(Vector3(-44, 0, -36), Vector3(-44, 0, -39.5))
-	_build_public_library(Vector3(44, 0, -55))
-	_create_walkway(Vector3(44, 0, -48), Vector3(44, 0, -44.5))
-	_build_apartments(Vector3(16, 0, -56))
-	_create_walkway(Vector3(16, 0, -48), Vector3(16, 0, -44.5))
+	_build_public_library(Vector3(54, 0, -55))
+	_create_walkway(Vector3(54, 0, -48), Vector3(54, 0, -44.5))
 	_build_school(Vector3(-48, 0, 38))
 	_create_walkway(Vector3(-48, 0, 29), Vector3(-48, 0, 21))
 	_build_gas_station(Vector3(24, 0, -94))
 	_create_walkway(Vector3(24, 0, -100), Vector3(24, 0, -104))
 
-	# Outer suburban houses along the expanded neighborhoods
-	_build_cottage("Pine Cottage", Vector3(-76, 0, 4), Color(0.84, 0.78, 0.68), Color(0.24, 0.42, 0.28), PI * 0.5)
-	_create_walkway(Vector3(-73, 0, 4), Vector3(-70, 0, 4))
-	_build_cottage("Hillside Home", Vector3(68, 0, -56), Color(0.88, 0.84, 0.76), Color(0.54, 0.28, 0.24), 0.0)
-	_create_walkway(Vector3(68, 0, -49), Vector3(68, 0, -44.5))
+	# Parks, Lake, Mall & Industrial Area
+	_build_park(Vector3(15, 0, 21.5))
+	_build_lake(Vector3(44, 0, 26))
+	_build_shopping_mall(Vector3(64, 0, -18))
+	_build_woodland_park(Vector3(12, 0, 54))
+	_build_industrial_area(Vector3(96, 0, 68))
 
 	# Streetlights along paths, road furniture (trash, bins, hydrants, fire extinguishers), and biomes
 	_build_path_streetlights()
@@ -289,27 +312,108 @@ func _build_town_geometry() -> void:
 	_build_biomes_and_foliage()
 
 
-func _build_highway(pos: Vector3) -> void:
-	# 4-lane highway spanning 960m across the 1000x1000 map
-	_create_visual_box_mat("HighwayDeck", pos + Vector3(0, 0.02, 0), Vector3(960, 0.04, 12.0), _mat_asphalt)
-	_create_static_box_mat("HighwayMedian", pos + Vector3(0, 0.25, 0), Vector3(960, 0.5, 0.7), _mat_stone)
+func _build_ocean_and_islands() -> void:
+	# 2000x2000 surrounding ocean
+	var ocean_mat := Mats.make_flat_material(Color(0.08, 0.30, 0.56), 0.12, 0.25)
+	_create_visual_box_mat("OceanBase", Vector3(0, -0.65, 0), Vector3(2000, 0.2, 2000), ocean_mat)
 
+	# Walkable town ground collider (covers active town + outer districts)
+	var ground_body := StaticBody3D.new()
+	ground_body.name = "IslandWalkCollider"
+	ground_body.position = Vector3(0, -0.25, 0)
+	var gcol := CollisionShape3D.new()
+	var gshape := BoxShape3D.new()
+	gshape.size = Vector3(1200, 0.5, 1200)
+	gcol.shape = gshape
+	ground_body.add_child(gcol)
+	_nav_region.add_child(ground_body)
+
+	# 1250x1250 Organic Non-Square Main Island (overlapping rounded lobes + sandy beaches)
+	var sand_mat := Mats.make_textured_material(Color(0.78, 0.72, 0.52), 0.94, 0.0, 0.14, 1.2)
+	var island_lobes := [
+		[Vector3(0, 0, 0), 420.0],
+		[Vector3(-260, 0, -180), 270.0],
+		[Vector3(290, 0, -140), 280.0],
+		[Vector3(-240, 0, 260), 260.0],
+		[Vector3(260, 0, 240), 270.0],
+		[Vector3(20, 0, -340), 240.0],
+		[Vector3(-40, 0, 350), 230.0],
+	]
+	for lobe in island_lobes:
+		var pos: Vector3 = lobe[0]
+		var rad: float = lobe[1]
+		_create_cylinder_disc(pos + Vector3(0, -0.35, 0), rad + 26.0, 0.40, sand_mat, 18)
+		_create_cylinder_disc(pos + Vector3(0, -0.15, 0), rad, 0.30, _mat_grass, 18)
+
+	# 5 Distant Surrounding Islands visible across the ocean
+	var distant_islands := [
+		[Vector3(-760, 0, -540), 110.0],
+		[Vector3(780, 0, -480), 130.0],
+		[Vector3(-720, 0, 620), 95.0],
+		[Vector3(740, 0, 600), 120.0],
+		[Vector3(40, 0, 800), 105.0],
+	]
+	for di in distant_islands:
+		var dpos: Vector3 = di[0]
+		var drad: float = di[1]
+		_create_cylinder_disc(dpos + Vector3(0, -0.35, 0), drad + 18.0, 0.40, sand_mat, 14)
+		_create_cylinder_disc(dpos + Vector3(0, -0.15, 0), drad, 0.30, _mat_grass, 14)
+		_create_spruce_tree(dpos + Vector3(-15, 0, -10), 1.6)
+		_create_oak_tree(dpos + Vector3(18, 0, 14), 1.5)
+		_create_birch_tree(dpos + Vector3(-8, 0, 22), 1.4)
+
+
+func _create_cylinder_disc(pos: Vector3, radius: float, height: float, mat: Material, segs: int = 16) -> void:
+	var inst := MeshInstance3D.new()
+	var cyl := CylinderMesh.new()
+	cyl.top_radius = radius
+	cyl.bottom_radius = radius + 6.0
+	cyl.height = height
+	cyl.radial_segments = segs
+	inst.mesh = cyl
+	inst.set_surface_override_material(0, mat)
+	inst.position = pos
+	_nav_region.add_child(inst)
+
+
+func _build_curved_highway() -> void:
+	# Sweeping, unexpected curved 4-lane highway across the island
+	var hw_points := [
+		Vector3(-420, 0, -50),
+		Vector3(-250, 0, -135),
+		Vector3(-90, 0, -112),
+		Vector3(-12, 0, -110),
+		Vector3(94, 0, -110),
+		Vector3(240, 0, -75),
+		Vector3(410, 0, 50),
+	]
+	_build_smooth_road(hw_points, 11.5, false, true)
+	# Yellow center median line along the curved highway
+	var curve := Curve3D.new()
+	curve.bake_interval = 2.5
+	for i in range(hw_points.size()):
+		var pt: Vector3 = hw_points[i]
+		var prev_pt: Vector3 = hw_points[maxi(0, i - 1)]
+		var next_pt: Vector3 = hw_points[mini(hw_points.size() - 1, i + 1)]
+		var tangent := (next_pt - prev_pt) * 0.25
+		curve.add_point(pt, -tangent, tangent)
+	var hw_len := curve.get_baked_length()
 	var yellow_mat := Mats.make_flat_material(Color(0.95, 0.78, 0.20), 0.8)
-	var white_mat := Mats.make_flat_material(Color(0.92, 0.92, 0.92), 0.8)
-	_create_visual_box_mat("HighwayYellowN", pos + Vector3(0, 0.045, -0.55), Vector3(960, 0.01, 0.14), yellow_mat)
-	_create_visual_box_mat("HighwayYellowS", pos + Vector3(0, 0.045, 0.55), Vector3(960, 0.01, 0.14), yellow_mat)
-	_create_visual_box_mat("HighwayEdgeN", pos + Vector3(0, 0.045, -5.6), Vector3(960, 0.01, 0.14), white_mat)
-	_create_visual_box_mat("HighwayEdgeS", pos + Vector3(0, 0.045, 5.6), Vector3(960, 0.01, 0.14), white_mat)
-
-	for hx in range(-460, 464, 8):
-		_create_visual_box_mat("HwDashN_%d" % hx, pos + Vector3(float(hx), 0.045, -2.9), Vector3(3.0, 0.01, 0.16), white_mat)
-		_create_visual_box_mat("HwDashS_%d" % hx, pos + Vector3(float(hx), 0.045, 2.9), Vector3(3.0, 0.01, 0.16), white_mat)
-
-	_create_static_box_mat("HighwayRailNorth", pos + Vector3(0, 0.35, -6.2), Vector3(960, 0.55, 0.25), _mat_iron)
-	_create_static_box_mat("HighwayRailSouthW", pos + Vector3(-258, 0.35, 6.2), Vector3(440, 0.55, 0.25), _mat_iron)
-	_create_static_box_mat("HighwayRailSouthM", pos + Vector3(40, 0.35, 6.2), Vector3(96, 0.55, 0.25), _mat_iron)
-	_create_static_box_mat("HighwayRailSouthE", pos + Vector3(290, 0.35, 6.2), Vector3(380, 0.55, 0.25), _mat_iron)
-	_add_location_label("Northern Highway", pos + Vector3(0, 2.6, 0))
+	var seg_count := int(hw_len / 5.0)
+	for s in range(seg_count):
+		var a := curve.sample_baked(float(s) * 5.0)
+		var b := curve.sample_baked(minf(hw_len, float(s + 1) * 5.0))
+		var mid := (a + b) * 0.5
+		var diff := b - a
+		var line := MeshInstance3D.new()
+		var box := BoxMesh.new()
+		box.size = Vector3(0.24, 0.015, diff.length() + 0.2)
+		line.mesh = box
+		line.set_surface_override_material(0, yellow_mat)
+		line.position = Vector3(mid.x, 0.038, mid.z)
+		line.rotation.y = atan2(diff.x, diff.z)
+		_nav_region.add_child(line)
+	_add_location_label("Island Highway", Vector3(20, 3.0, -112))
 
 
 func _add_road_nav_blocker(pos: Vector3, size: Vector3) -> void:
@@ -327,41 +431,193 @@ func _add_road_nav_blocker(pos: Vector3, size: Vector3) -> void:
 
 
 func _build_vehicles() -> void:
-	# 1. SUV on the Outer Arterial & Highway Loop
+	# 1. SUV following Civic Boulevard -> Mall East Bypass -> Curved Highway -> North Arterial (exact road lines!)
 	var suv := VehicleScript.new()
 	_vehicles_root.add_child(suv)
 	suv.setup(VehicleScript.CarClass.SUV, [
-		Vector3(92, 0, -107),
-		Vector3(-26, 0, -107),
-		Vector3(-26, 0, -40),
-		Vector3(90, 0, -40),
-	], 0.0, 13.5)
+		Vector3(92.8, 0, -42.0),
+		Vector3(92.8, 0, -76.0),
+		Vector3(92.8, 0, -107.2),
+		Vector3(40.0, 0, -107.2),
+		Vector3(-12.0, 0, -107.2),
+		Vector3(-29.2, 0, -107.2),
+		Vector3(-29.2, 0, -72.0),
+		Vector3(-29.2, 0, -42.0),
+		Vector3(0.0, 0, -40.8),
+		Vector3(45.0, 0, -40.8),
+		Vector3(92.8, 0, -40.8),
+	], 0.0, 9.5, _vehicles, _inhabitants_root)
+	suv.pedestrian_hit.connect(_on_vehicle_hit_pedestrian)
 	_vehicles.append(suv)
 
-	# 2. Rich Luxury Sports Car cruising City Center & Mall Parkway
+	# 2. Rich Luxury Sports Car following East Service Road -> North Service -> Mall Parkway (exact road lines!)
 	var lux := VehicleScript.new()
 	_vehicles_root.add_child(lux)
 	lux.setup(VehicleScript.CarClass.LUXURY, [
-		Vector3(2, 0, -22),
-		Vector3(26, 0, -22),
-		Vector3(26, 0, 2),
-		Vector3(82, 0, 2),
-		Vector3(82, 0, -2),
-		Vector3(2, 0, -2),
-	], 25.0, 15.0)
+		Vector3(1.5, 0, -22.8),
+		Vector3(26.8, 0, -22.8),
+		Vector3(26.8, 0, -10.0),
+		Vector3(26.8, 0, 1.4),
+		Vector3(60.0, 0, 1.4),
+		Vector3(92.8, 0, 1.4),
+		Vector3(92.8, 0, -40.8),
+		Vector3(45.0, 0, -40.8),
+		Vector3(1.5, 0, -40.8),
+		Vector3(1.5, 0, -22.8),
+	], 22.0, 11.5, _vehicles, _inhabitants_root)
+	lux.pedestrian_hit.connect(_on_vehicle_hit_pedestrian)
 	_vehicles.append(lux)
 
-	# 3. Poor / Beater Car cruising the West Suburban & Neighborhood Loop
+	# 3. Poor / Beater Car following West Service Road -> South Neighborhood -> RoadNorthSouth -> RoadEastWest (exact road lines!)
 	var poor := VehicleScript.new()
 	_vehicles_root.add_child(poor)
 	poor.setup(VehicleScript.CarClass.POOR, [
-		Vector3(-26, 0, -14),
-		Vector3(-26, 0, 24),
-		Vector3(-2, 0, 24),
-		Vector3(-2, 0, 2),
-		Vector3(-26, 0, 2),
-	], 12.0, 8.5)
+		Vector3(-26.8, 0, -22.8),
+		Vector3(-26.8, 0, 0.0),
+		Vector3(-26.8, 0, 22.8),
+		Vector3(-14.0, 0, 22.8),
+		Vector3(-1.5, 0, 22.8),
+		Vector3(-1.5, 0, 10.0),
+		Vector3(-1.5, 0, -10.0),
+		Vector3(-1.5, 0, -22.8),
+		Vector3(-14.0, 0, -22.8),
+	], 10.0, 7.0, _vehicles, _inhabitants_root)
+	poor.pedestrian_hit.connect(_on_vehicle_hit_pedestrian)
 	_vehicles.append(poor)
+
+
+func _build_skyscraper(label_text: String, pos: Vector3, height: float, glass_col: Color) -> void:
+	var root := _make_building_root(label_text, pos, 0.0)
+	var frame_mat := Mats.make_textured_material(Color(0.24, 0.27, 0.32), 0.55, 0.45, 0.1, 1.0)
+	var tower_glass := Mats.make_flat_material(glass_col, 0.15, 0.6, 0.25)
+	# Podium base + main glass tower + spire crown
+	_add_local_static_box(root, Vector3(0, 2.0, 0), Vector3(9.5, 4.0, 9.5), frame_mat)
+	_add_local_static_box(root, Vector3(0, height * 0.5 + 2.0, 0), Vector3(7.6, height, 7.6), tower_glass)
+	_add_local_visual_box(root, Vector3(0, height + 2.4, 0), Vector3(5.6, 1.2, 5.6), frame_mat)
+	_add_local_visual_box(root, Vector3(0, height + 4.8, 0), Vector3(0.45, 4.0, 0.45), frame_mat)
+	_add_location_label(label_text, pos + Vector3(0, height + 7.5, 0))
+
+
+func _build_business_building(label_text: String, pos: Vector3, accent_col: Color) -> void:
+	var root := _make_building_root(label_text, pos, 0.0)
+	var wall_mat := Mats.make_textured_material(Color(0.84, 0.85, 0.88), 0.78, 0.1, 0.08, 1.0)
+	var accent_mat := Mats.make_flat_material(accent_col, 0.4, 0.3)
+	_add_local_static_box(root, Vector3(0, 3.2, 0), Vector3(11.0, 6.4, 7.4), wall_mat)
+	_add_local_visual_box(root, Vector3(0, 6.6, 0), Vector3(11.4, 0.5, 7.8), accent_mat)
+	for wy in [1.8, 4.4]:
+		for wx in [-3.4, 0.0, 3.4]:
+			_add_window(root, Vector3(wx, wy, 3.74), Vector2(1.8, 1.2))
+	_add_location_label(label_text, pos + Vector3(0, 7.8, 0))
+
+
+func _build_industrial_area(pos: Vector3) -> void:
+	var steel_mat := Mats.make_textured_material(Color(0.44, 0.46, 0.48), 0.65, 0.4, 0.14, 1.6)
+	var rust_roof := Mats.make_textured_material(Color(0.48, 0.28, 0.20), 0.85, 0.1, 0.16, 1.8)
+	var concrete := Mats.make_textured_material(Color(0.56, 0.55, 0.52), 0.90, 0.0, 0.12, 1.8)
+
+	# Concrete industrial yard pad
+	_create_visual_box_mat("IndustrialPad", pos + Vector3(0, 0.02, 0), Vector3(42, 0.04, 34), concrete)
+
+	# Steel Foundry with twin tall smokestacks
+	var foundry := _make_building_root("SteelFoundry", pos + Vector3(-10, 0, -6), 0.0)
+	_add_local_static_box(foundry, Vector3(0, 3.2, 0), Vector3(14, 6.4, 10), steel_mat)
+	_add_gable_roof(foundry, Vector3(0, 7.4, 0), Vector3(14.6, 2.0, 10.6), rust_roof)
+	_add_local_visual_box(foundry, Vector3(-4.0, 8.5, -2.5), Vector3(1.6, 7.0, 1.6), _mat_iron)
+	_add_local_visual_box(foundry, Vector3(3.5, 8.5, -2.5), Vector3(1.6, 7.0, 1.6), _mat_iron)
+
+	# Warehouses A & B
+	_create_static_box_mat("WarehouseA", pos + Vector3(10, 2.6, -7), Vector3(13, 5.2, 9), steel_mat)
+	_create_static_box_mat("WarehouseB", pos + Vector3(8, 2.4, 8), Vector3(14, 4.8, 8.5), rust_roof)
+
+	# Shipping containers & crates
+	var cont_colors := [Color(0.18, 0.42, 0.68), Color(0.78, 0.34, 0.18), Color(0.22, 0.54, 0.34)]
+	for i in range(3):
+		var c_mat := Mats.make_flat_material(cont_colors[i], 0.6, 0.3)
+		_create_static_box_mat("Container_%d" % i, pos + Vector3(-12 + float(i) * 5.2, 1.3, 9), Vector3(4.2, 2.6, 2.6), c_mat)
+
+	_add_location_label("Industrial District", pos + Vector3(0, 11.5, 0))
+
+
+func _build_terrain_hills_and_mountains() -> void:
+	# Elevated green hills (higher terrain) + rocky snow-capped mountain range
+	var hill_mat := Mats.make_textured_material(Color(0.22, 0.40, 0.22), 0.94, 0.0, 0.08, 1.4)
+	var rock_mat := Mats.make_textured_material(Color(0.42, 0.41, 0.40), 0.92, 0.0, 0.14, 2.2)
+	var snow_mat := Mats.make_flat_material(Color(0.92, 0.94, 0.98), 0.75)
+
+	# Elevated plateaus / hills (north, northwest, and east)
+	var hills := [
+		[Vector3(-12, 0, -82), 28.0, 7.5],
+		[Vector3(-155, 0, -128), 34.0, 9.0],
+		[Vector3(-210, 0, 60), 75.0, 6.0],
+		[Vector3(210, 0, 120), 85.0, 7.0],
+		[Vector3(180, 0, -190), 90.0, 10.0],
+	]
+	for h in hills:
+		_create_cylinder_disc(h[0] + Vector3(0, h[2] * 0.5 - 0.5, 0), h[1], h[2], hill_mat, 14)
+
+	# Mountains along northern & eastern island ridge
+	var mountains := [
+		[Vector3(-260, 0, -230), 65.0, 58.0],
+		[Vector3(-120, 0, -240), 78.0, 72.0],
+		[Vector3(40, 0, -250), 85.0, 82.0],
+		[Vector3(210, 0, -220), 72.0, 66.0],
+		[Vector3(290, 0, -40), 68.0, 60.0],
+		[Vector3(280, 0, 170), 64.0, 52.0],
+	]
+	for m in mountains:
+		var mpos: Vector3 = m[0]
+		var mrad: float = m[1]
+		var mh: float = m[2]
+		var cone := MeshInstance3D.new()
+		var mesh := CylinderMesh.new()
+		mesh.top_radius = mrad * 0.14
+		mesh.bottom_radius = mrad
+		mesh.height = mh
+		mesh.radial_segments = 10
+		cone.mesh = mesh
+		cone.set_surface_override_material(0, rock_mat)
+		cone.position = mpos + Vector3(0, mh * 0.5 - 1.0, 0)
+		_nav_region.add_child(cone)
+
+		# Snow cap
+		var cap := MeshInstance3D.new()
+		var cmesh := CylinderMesh.new()
+		cmesh.top_radius = 1.5
+		cmesh.bottom_radius = mrad * 0.34
+		cmesh.height = mh * 0.28
+		cmesh.radial_segments = 10
+		cap.mesh = cmesh
+		cap.set_surface_override_material(0, snow_mat)
+		cap.position = mpos + Vector3(0, mh * 0.85, 0)
+		_nav_region.add_child(cap)
+
+
+func _build_tunnel(pos: Vector3, rot_y: float, length: float) -> void:
+	var root := _make_building_root("RoadTunnel", pos, rot_y)
+	var tunnel_mat := Mats.make_textured_material(Color(0.32, 0.33, 0.36), 0.90, 0.0, 0.14, 1.8)
+	var light_mat := Mats.make_flat_material(Color(1.0, 0.72, 0.28), 0.3, 0.0, 1.8)
+	# Left/right concrete tunnel walls + roof slab (cars & roads pass cleanly through the center)
+	_add_local_static_box(root, Vector3(-4.2, 2.5, 0), Vector3(1.4, 5.0, length), tunnel_mat)
+	_add_local_static_box(root, Vector3(4.2, 2.5, 0), Vector3(1.4, 5.0, length), tunnel_mat)
+	_add_local_static_box(root, Vector3(0, 5.3, 0), Vector3(9.8, 1.2, length), tunnel_mat)
+	# Interior glowing orange tunnel lights
+	for tz in [-length * 0.3, 0.0, length * 0.3]:
+		_add_local_visual_box(root, Vector3(0, 4.55, tz), Vector3(1.2, 0.18, 0.6), light_mat)
+
+
+func _on_vehicle_hit_pedestrian(char_node: Node, vehicle_label: String) -> void:
+	if char_node.has_method("trigger_car_hit"):
+		char_node.trigger_car_hit(vehicle_label)
+	var cid := str(char_node.name)
+	_backend.send_pedestrian_injured(cid, vehicle_label)
+
+	# Nearby bystanders react dramatically!
+	for other_id in _inhabitants:
+		if other_id == cid:
+			continue
+		var bystander: InhabitantScript = _inhabitants[other_id]
+		if bystander.global_position.distance_to(char_node.global_position) < 16.0:
+			bystander.show_drama_reaction("OMG! Are you okay?!", 4.5)
 
 
 func _build_city_hall(pos: Vector3) -> void:
@@ -1080,14 +1336,16 @@ func _build_biomes_and_foliage() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 202612
 
-	# 1. Irregular dense tree biomes across the 1000x1000 world (320+ trees)
+	# 1. Irregular dense tree biomes across the 1250x1250 Main Island (340+ trees)
 	var placed_trees := 0
 	var attempts := 0
-	while placed_trees < 320 and attempts < 2200:
+	while placed_trees < 340 and attempts < 2400:
 		attempts += 1
-		var tx := rng.randf_range(-440.0, 440.0)
-		var tz := rng.randf_range(-420.0, 440.0)
-		if absf(tz + 110.0) < 16.0:
+		var tx := rng.randf_range(-380.0, 380.0)
+		var tz := rng.randf_range(-340.0, 360.0)
+		if Vector2(tx, tz).length() > 410.0:
+			continue
+		if absf(tz + 110.0) < 18.0:
 			continue
 		if absf(tx) < 110.0 and absf(tz) < 100.0 and not _is_clear_for_foliage(tx, tz):
 			continue
