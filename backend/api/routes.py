@@ -180,6 +180,31 @@ async def move_inhabitant(
             status_code=404,
             detail="Unknown character_id or target_location.",
         )
+    await world_manager._broadcast_json(
+        {"type": "inhabitant_updated", "data": updated.model_dump()}
+    )
+    return updated
+
+
+@router.post("/world/inhabitants/{character_id}/teleport", response_model=InhabitantState)
+async def teleport_inhabitant(
+    character_id: str,
+    payload: MoveInhabitantRequest,
+    world_manager: WorldManager = Depends(get_world_manager),
+) -> InhabitantState:
+    """Immediately teleport an inhabitant to a target location."""
+    updated = world_manager.teleport_inhabitant(
+        character_id=character_id,
+        target_location=payload.target_location,
+    )
+    if updated is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Unknown character_id or target_location.",
+        )
+    await world_manager._broadcast_json(
+        {"type": "inhabitant_teleported", "data": updated.model_dump()}
+    )
     return updated
 
 
@@ -244,6 +269,15 @@ async def simulation_websocket(websocket: WebSocket) -> None:
                 if updated is not None:
                     await websocket.send_json(
                         {"type": "inhabitant_updated", "data": updated.model_dump()}
+                    )
+            elif msg_type == "teleport_inhabitant":
+                updated = world_manager.teleport_inhabitant(
+                    character_id=str(msg.get("character_id", "")),
+                    target_location=str(msg.get("target_location", "")),
+                )
+                if updated is not None:
+                    await websocket.send_json(
+                        {"type": "inhabitant_teleported", "data": updated.model_dump()}
                     )
             elif msg_type == "inhabitant_sync":
                 pos = msg.get("position") or {}

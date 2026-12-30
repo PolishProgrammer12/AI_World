@@ -7,6 +7,7 @@ signal status_received(status_data: Dictionary)
 signal test_response_received(response_data: Dictionary)
 signal world_state_received(world_data: Dictionary)
 signal inhabitant_updated(inhabitant_data: Dictionary)
+signal inhabitant_teleported(inhabitant_data: Dictionary)
 signal world_event_received(event_data: Dictionary)
 signal websocket_state_changed(connected: bool)
 signal request_failed(error_message: String)
@@ -17,6 +18,7 @@ signal request_failed(error_message: String)
 var _status_http: HTTPRequest
 var _test_http: HTTPRequest
 var _world_http: HTTPRequest
+var _action_http: HTTPRequest
 var _ws := WebSocketPeer.new()
 var _ws_connected: bool = false
 var _ws_connecting: bool = false
@@ -37,6 +39,10 @@ func _ready() -> void:
 	_world_http.timeout = 5.0
 	add_child(_world_http)
 	_world_http.request_completed.connect(_on_world_request_completed)
+
+	_action_http = HTTPRequest.new()
+	_action_http.timeout = 5.0
+	add_child(_action_http)
 
 	connect_websocket()
 	fetch_ai_status()
@@ -129,11 +135,39 @@ func send_world_control(paused: bool, speed_multiplier: float) -> void:
 
 
 func send_move_inhabitant(character_id: String, target_location: String) -> void:
-	send_ws_json({
-		"type": "move_inhabitant",
-		"character_id": character_id,
-		"target_location": target_location,
-	})
+	if _ws.get_ready_state() == WebSocketPeer.STATE_OPEN:
+		send_ws_json({
+			"type": "move_inhabitant",
+			"character_id": character_id,
+			"target_location": target_location,
+		})
+	elif _action_http.get_http_client_status() == HTTPClient.STATUS_DISCONNECTED:
+		var body := JSON.stringify({"target_location": target_location})
+		var headers := PackedStringArray(["Content-Type: application/json"])
+		_action_http.request(
+			backend_http_url + "/world/inhabitants/%s/move" % character_id,
+			headers,
+			HTTPClient.METHOD_POST,
+			body
+		)
+
+
+func send_teleport_inhabitant(character_id: String, target_location: String) -> void:
+	if _ws.get_ready_state() == WebSocketPeer.STATE_OPEN:
+		send_ws_json({
+			"type": "teleport_inhabitant",
+			"character_id": character_id,
+			"target_location": target_location,
+		})
+	elif _action_http.get_http_client_status() == HTTPClient.STATUS_DISCONNECTED:
+		var body := JSON.stringify({"target_location": target_location})
+		var headers := PackedStringArray(["Content-Type: application/json"])
+		_action_http.request(
+			backend_http_url + "/world/inhabitants/%s/teleport" % character_id,
+			headers,
+			HTTPClient.METHOD_POST,
+			body
+		)
 
 
 func send_inhabitant_sync(character_id: String, pos: Vector3, arrived: bool) -> void:
@@ -158,6 +192,8 @@ func _handle_ws_message(msg: Dictionary) -> void:
 			world_state_received.emit(data)
 		"inhabitant_updated":
 			inhabitant_updated.emit(data)
+		"inhabitant_teleported":
+			inhabitant_teleported.emit(data)
 		"world_event":
 			world_event_received.emit(data)
 		"ai_test_result":

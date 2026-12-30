@@ -62,6 +62,7 @@ func _ready() -> void:
 
 	_backend.world_state_received.connect(_on_world_state_received)
 	_backend.inhabitant_updated.connect(_on_inhabitant_updated)
+	_backend.inhabitant_teleported.connect(_on_inhabitant_teleported)
 	_update_day_night_lighting()
 
 
@@ -118,24 +119,37 @@ func _build_town_geometry() -> void:
 	_create_visual_box_mat("SouthNeighborhoodRoad", Vector3(-14, 0.015, 24), Vector3(32, 0.03, 4.2), _mat_asphalt)
 	_create_visual_box_mat("NorthServiceConnector", Vector3(0, 0.015, -24), Vector3(60, 0.03, 4.2), _mat_asphalt)
 
-	# Branching District Roads (irregular, independent of Town Square)
-	_create_visual_box_mat("NorthHighwayConnector", Vector3(-12, 0.015, -52), Vector3(4.8, 0.03, 56), _mat_asphalt)
-	_create_visual_box_mat("MallParkway", Vector3(56, 0.015, 0), Vector3(56, 0.03, 4.8), _mat_asphalt)
-	_create_visual_box_mat("MallEastBypass", Vector3(82, 0.015, -40), Vector3(4.6, 0.03, 82), _mat_asphalt)
-	_create_visual_box_mat("WestSuburbanBranch", Vector3(-47, 0.015, 18), Vector3(38, 0.03, 4.0), _mat_asphalt)
-	_create_visual_box_mat("WestOutskirtLane", Vector3(-64, 0.015, 14), Vector3(4.0, 0.03, 54), _mat_asphalt)
-	_create_visual_box_mat("SouthWoodsDrive", Vector3(-8, 0.015, 46), Vector3(4.2, 0.03, 44), _mat_asphalt)
-	_create_visual_box_mat("WoodlandParkRoad", Vector3(14, 0.015, 68), Vector3(48, 0.03, 4.2), _mat_asphalt)
+	# Branching District Roads (curved, wonky, and organic instead of rigid 90-degree lines)
+	_build_curved_road([
+		Vector3(-12, 0, -24), Vector3(-13.5, 0, -34), Vector3(-10.5, 0, -48),
+		Vector3(-13.0, 0, -63), Vector3(-12.0, 0, -78),
+	], 4.8, true, true)
+	_build_curved_road([
+		Vector3(28, 0, 0), Vector3(41, 0, -1.8), Vector3(55, 0, 1.4),
+		Vector3(69, 0, -1.2), Vector3(82, 0, 0),
+	], 4.8, true, true)
+	_build_curved_road([
+		Vector3(82, 0, 0), Vector3(84.2, 0, -18), Vector3(80.5, 0, -38),
+		Vector3(83.5, 0, -58), Vector3(82, 0, -78),
+	], 4.6, true, true)
+	_build_curved_road([
+		Vector3(-28, 0, 18), Vector3(-40, 0, 16.2), Vector3(-53, 0, 20.5),
+		Vector3(-64, 0, 15.0),
+	], 4.0, true, false)
+	_build_curved_road([
+		Vector3(-64, 0, 40), Vector3(-66.5, 0, 26), Vector3(-64, 0, 15),
+		Vector3(-61.5, 0, 2), Vector3(-64.5, 0, -12),
+	], 4.0, true, false)
+	_build_curved_road([
+		Vector3(-8, 0, 24), Vector3(-9.8, 0, 36), Vector3(-6.2, 0, 50),
+		Vector3(-9.0, 0, 62), Vector3(-6.0, 0, 68), Vector3(12, 0, 69.5), Vector3(32, 0, 67.0),
+	], 4.2, true, true)
 
 	var line_mat := Mats.make_flat_material(Color(0.85, 0.82, 0.65), 0.8)
 	for i in range(-24, 26, 4):
 		if abs(i) > 6:
 			_create_visual_box_mat("LineNS_%d" % i, Vector3(0, 0.035, float(i)), Vector3(0.18, 0.01, 1.8), line_mat)
 			_create_visual_box_mat("LineEW_%d" % i, Vector3(float(i), 0.035, 0), Vector3(1.8, 0.01, 0.18), line_mat)
-	for mx in range(32, 82, 5):
-		_create_visual_box_mat("LineMall_%d" % mx, Vector3(float(mx), 0.035, 0), Vector3(2.0, 0.01, 0.18), line_mat)
-	for nz in range(-76, -26, 5):
-		_create_visual_box_mat("LineHwyConn_%d" % nz, Vector3(-12, 0.035, float(nz)), Vector3(0.18, 0.01, 2.0), line_mat)
 
 	# Zebra crosswalks around Town Square
 	_build_crosswalks()
@@ -194,8 +208,9 @@ func _build_town_geometry() -> void:
 	_build_shopping_mall(Vector3(64, 0, -18))
 	_build_woodland_park(Vector3(10, 0, 52))
 
-	# Streetlights along paths (varied, non-repetitive placement), tree biomes, bushes, and grass
+	# Streetlights along paths, road furniture (trash, bins, hydrants, fire extinguishers), and biomes
 	_build_path_streetlights()
+	_build_road_details()
 	_build_biomes_and_foliage()
 
 
@@ -565,6 +580,149 @@ func _build_park(pos: Vector3) -> void:
 	_create_bench(pos + Vector3(1.8, 0, 0), -PI * 0.5)
 	_create_lamppost(pos + Vector3(-1.8, 0, 0), PI * 0.5)
 	_add_location_label("Willow Park", pos + Vector3(0, 3.8, 0))
+
+
+func _build_curved_road(points: Array, width: float, add_sidewalks: bool = true, add_dashes: bool = true) -> void:
+	var line_mat := Mats.make_flat_material(Color(0.86, 0.82, 0.64), 0.8)
+	for i in range(points.size() - 1):
+		var a: Vector3 = points[i]
+		var b: Vector3 = points[i + 1]
+		var diff := b - a
+		var seg_len := Vector2(diff.x, diff.z).length()
+		if seg_len < 0.2:
+			continue
+		var mid := (a + b) * 0.5
+		var angle := atan2(diff.x, diff.z)
+
+		var road := MeshInstance3D.new()
+		var box := BoxMesh.new()
+		box.size = Vector3(width, 0.03, seg_len + 1.1)
+		road.mesh = box
+		road.set_surface_override_material(0, _mat_asphalt)
+		road.position = Vector3(mid.x, 0.015, mid.z)
+		road.rotation.y = angle
+		_nav_region.add_child(road)
+
+		if add_sidewalks:
+			var perp := Vector3(cos(angle), 0, -sin(angle)) * (width * 0.5 + 0.55)
+			for side in [-1.0, 1.0]:
+				var curb := MeshInstance3D.new()
+				var cbox := BoxMesh.new()
+				cbox.size = Vector3(1.1, 0.05, seg_len + 0.9)
+				curb.mesh = cbox
+				curb.set_surface_override_material(0, _mat_stone)
+				curb.position = Vector3(mid.x + perp.x * side, 0.025, mid.z + perp.z * side)
+				curb.rotation.y = angle
+				_nav_region.add_child(curb)
+
+		if add_dashes:
+			var steps := maxi(1, int(seg_len / 4.5))
+			for s in range(steps):
+				var t := (float(s) + 0.5) / float(steps)
+				var dp := a.lerp(b, t)
+				var dash := MeshInstance3D.new()
+				var dbox := BoxMesh.new()
+				dbox.size = Vector3(0.16, 0.01, 1.8)
+				dash.mesh = dbox
+				dash.set_surface_override_material(0, line_mat)
+				dash.position = Vector3(dp.x, 0.035, dp.z)
+				dash.rotation.y = angle
+				_nav_region.add_child(dash)
+
+
+func _build_road_details() -> void:
+	# Trash bins + litter bags, fire hydrants, fire extinguishers, road signs, and storm drains
+	var bin_spots := [
+		Vector3(-5.8, 0, -4.8), Vector3(5.8, 0, 4.8), Vector3(-16.5, 0, -3.2),
+		Vector3(3.2, 0, -11.5), Vector3(16.5, 0, 3.2), Vector3(48.0, 0, -2.8),
+		Vector3(64.0, 0, -3.2), Vector3(-25.4, 0, 14.0), Vector3(14.0, 0, 18.0),
+		Vector3(8.0, 0, 65.5), Vector3(-31.0, 0, -11.5), Vector3(31.0, 0, -11.5),
+	]
+	for i in range(bin_spots.size()):
+		_create_trash_bin(bin_spots[i], i % 3 == 0)
+
+	var hydrant_spots := [
+		Vector3(3.2, 0, -8.0), Vector3(-3.2, 0, 8.5), Vector3(-25.2, 0, -8.0),
+		Vector3(25.2, 0, -6.0), Vector3(42.0, 0, 2.8), Vector3(-40.0, 0, 18.8),
+		Vector3(-11.2, 0, 38.0),
+	]
+	for hp in hydrant_spots:
+		_create_fire_hydrant(hp)
+
+	# Fire extinguishers mounted near public buildings & shops
+	var ext_spots := [
+		Vector3(-14.2, 0, -3.6), Vector3(14.2, 0, 4.4), Vector3(5.6, 0, -9.0),
+		Vector3(58.0, 0, -13.0), Vector3(-34.0, 0, -11.5), Vector3(35.0, 0, -11.5),
+	]
+	for ep in ext_spots:
+		_create_fire_extinguisher(ep)
+
+	# Stop / street signs at key intersections
+	for sp in [
+		[Vector3(3.2, 0, -21.2), 0.0],
+		[Vector3(-25.2, 0, -21.2), PI * 0.5],
+		[Vector3(30.8, 0, -2.8), -PI * 0.5],
+		[Vector3(-5.2, 0, 26.8), PI],
+	]:
+		_create_road_sign(sp[0], sp[1])
+
+	# Storm drains / manholes along roadways
+	var drain_mat := Mats.make_flat_material(Color(0.14, 0.15, 0.17), 0.5, 0.7)
+	for dp in [
+		Vector3(1.8, 0.032, -16.0), Vector3(-1.8, 0.032, 16.0),
+		Vector3(38.0, 0.032, 1.5), Vector3(-12.5, 0.032, -45.0),
+	]:
+		_create_visual_box_mat("StormDrain", dp, Vector3(0.75, 0.01, 0.75), drain_mat)
+
+
+func _create_trash_bin(pos: Vector3, with_litter: bool) -> void:
+	var bin_mat := Mats.make_textured_material(Color(0.18, 0.36, 0.24), 0.75, 0.1, 0.15, 0.8)
+	var lid_mat := Mats.make_flat_material(Color(0.15, 0.16, 0.18), 0.6, 0.2)
+	_create_static_box_mat("TrashBin", pos + Vector3(0, 0.45, 0), Vector3(0.55, 0.9, 0.55), bin_mat)
+	_create_visual_box_mat("TrashLid", pos + Vector3(0, 0.94, 0), Vector3(0.60, 0.08, 0.60), lid_mat)
+	if with_litter:
+		var bag_mat := Mats.make_flat_material(Color(0.12, 0.13, 0.15), 0.5)
+		_create_visual_box_mat("TrashBag", pos + Vector3(0.52, 0.22, 0.15), Vector3(0.42, 0.42, 0.38), bag_mat)
+		var paper_mat := Mats.make_flat_material(Color(0.88, 0.86, 0.80), 0.9)
+		_create_visual_box_mat("Litter", pos + Vector3(-0.45, 0.03, 0.38), Vector3(0.22, 0.02, 0.16), paper_mat)
+
+
+func _create_fire_hydrant(pos: Vector3) -> void:
+	var red_mat := Mats.make_flat_material(Color(0.85, 0.16, 0.16), 0.4, 0.2)
+	var cap_mat := Mats.make_flat_material(Color(0.75, 0.78, 0.82), 0.3, 0.7)
+	var body := MeshInstance3D.new()
+	var cyl := CylinderMesh.new()
+	cyl.top_radius = 0.16
+	cyl.bottom_radius = 0.19
+	cyl.height = 0.72
+	body.mesh = cyl
+	body.set_surface_override_material(0, red_mat)
+	body.position = pos + Vector3(0, 0.36, 0)
+	_nav_region.add_child(body)
+	_create_visual_box_mat("HydrantNozzles", pos + Vector3(0, 0.48, 0), Vector3(0.48, 0.12, 0.12), cap_mat)
+	_create_visual_box_mat("HydrantCap", pos + Vector3(0, 0.76, 0), Vector3(0.20, 0.10, 0.20), cap_mat)
+
+
+func _create_fire_extinguisher(pos: Vector3) -> void:
+	var red_mat := Mats.make_flat_material(Color(0.86, 0.14, 0.14), 0.35, 0.3)
+	var post_mat := Mats.make_flat_material(Color(0.25, 0.27, 0.30), 0.5, 0.5)
+	_create_visual_box_mat("ExtStand", pos + Vector3(0, 0.55, 0), Vector3(0.14, 1.1, 0.14), post_mat)
+	var cyl_inst := MeshInstance3D.new()
+	var cyl := CylinderMesh.new()
+	cyl.top_radius = 0.10
+	cyl.bottom_radius = 0.10
+	cyl.height = 0.52
+	cyl_inst.mesh = cyl
+	cyl_inst.set_surface_override_material(0, red_mat)
+	cyl_inst.position = pos + Vector3(0, 0.72, 0.12)
+	_nav_region.add_child(cyl_inst)
+
+
+func _create_road_sign(pos: Vector3, rot_y: float) -> void:
+	var root := _make_building_root("RoadSign", pos, rot_y)
+	_add_local_visual_box(root, Vector3(0, 1.25, 0), Vector3(0.10, 2.5, 0.10), _mat_iron)
+	var sign_mat := Mats.make_flat_material(Color(0.82, 0.16, 0.16), 0.5)
+	_add_local_visual_box(root, Vector3(0, 2.35, 0.06), Vector3(0.55, 0.55, 0.06), sign_mat)
 
 
 func _build_crosswalks() -> void:
@@ -1035,6 +1193,23 @@ func _on_inhabitant_updated(char_data: Dictionary) -> void:
 	var node: InhabitantScript = _inhabitants[cid]
 	node.apply_backend_state(char_data)
 	_apply_target_to_inhabitant(node, str(char_data.get("target_location", "")))
+	if cid == _selected_id:
+		inhabitant_selected.emit(node.get_profile_dict())
+
+
+func _on_inhabitant_teleported(char_data: Dictionary) -> void:
+	var cid := str(char_data.get("id", ""))
+	if not _inhabitants.has(cid):
+		return
+	var node: InhabitantScript = _inhabitants[cid]
+	node.apply_backend_state(char_data)
+	var pos_dict: Dictionary = char_data.get("position", {})
+	var target_pos := Vector3(
+		float(pos_dict.get("x", 0.0)),
+		0.0,
+		float(pos_dict.get("z", 0.0))
+	)
+	node.teleport_to(target_pos)
 	if cid == _selected_id:
 		inhabitant_selected.emit(node.get_profile_dict())
 

@@ -290,6 +290,29 @@ class WorldManager:
         inhabitant.current_activity = activity or f"Walking to {location.name}"
         inhabitant.decision_reason = "Directed by player"
         inhabitant.decision_source = "player"
+        inhabitant.busy_until_minute = self.time_of_day_minutes + 25.0
+        return inhabitant
+
+    def teleport_inhabitant(
+        self, character_id: str, target_location: str
+    ) -> InhabitantState | None:
+        """Immediately teleport an inhabitant to a target location."""
+        inhabitant = self.inhabitants.get(character_id)
+        location = self.locations.get(target_location)
+        if inhabitant is None or location is None:
+            return None
+        inhabitant.position = Vec3(
+            x=location.position.x,
+            y=location.position.y,
+            z=location.position.z,
+        )
+        inhabitant.current_location = location.id
+        inhabitant.target_location = location.id
+        inhabitant.current_action = "idle"
+        inhabitant.current_activity = f"Teleported to {location.name}"
+        inhabitant.decision_reason = "Teleported by player"
+        inhabitant.decision_source = "player"
+        inhabitant.busy_until_minute = self.time_of_day_minutes + 20.0
         return inhabitant
 
     def update_inhabitant_position(

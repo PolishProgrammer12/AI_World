@@ -266,31 +266,30 @@ def create_test_inhabitants() -> list[InhabitantState]:
     ]
 
     extras_spec = [
-        (6, "Maya", 9, "Student", "Playful, energetic, curious", ["games", "animals"], "house_north", "park", "house_north", "park", (-14.0, -21.0), "#ff9f1c"),
-        (7, "Toby", 12, "Student", "Adventurous, friendly, fast", ["skateboarding", "fishing"], "house_south", "lake", "town_square", "lake", (-2.0, 4.0), "#2ec4b6"),
-        (8, "Sophie", 16, "Student", "Creative, dreamy, artistic", ["sketching", "music"], "west_bungalow", "woodland_park", "west_bungalow", "woodland_park", (-29.0, 14.0), "#e0aaff"),
-        (9, "Sam", 11, "Student", "Inquisitive, cheerful, active", ["bugs", "trees"], "house_east", "park", "house_east", "park", (15.0, -21.0), "#ffd166"),
-        (10, "Lily", 15, "Student", "Social, fashionable, upbeat", ["shopping", "coffee"], "house_south", "shopping_mall", "house_south", "shopping_mall", (-12.0, 2.0), "#ff6b6b"),
-        (11, "Noah", 21, "Barista", "Laid-back, witty, musical", ["coffee", "guitar"], "house_north", "town_bakery", "town_square", "town_bakery", (-5.0, 1.0), "#a8dadc"),
-        (12, "Ava", 26, "Paramedic", "Calm, brave, compassionate", ["medicine", "running"], "house_east", "hospital", "hospital", "hospital", (30.0, -14.0), "#e63946"),
-        (13, "Liam", 29, "Police Officer", "Vigilant, fair, disciplined", ["fitness", "town safety"], "west_bungalow", "police_station", "police_station", "town_square", (-29.0, -14.0), "#457b9d"),
-        (14, "Zoe", 22, "Retail Clerk", "Enthusiastic, helpful, trendy", ["fashion", "socializing"], "house_south", "shopping_mall", "shopping_mall", "shopping_mall", (56.0, -2.0), "#f72585"),
-        (15, "Ethan", 33, "Carpenter", "Hardworking, patient, grounded", ["woodwork", "hiking"], "west_bungalow", "workshop", "west_bungalow", "workshop", (-28.0, 18.0), "#b5651d"),
-        (16, "Chloe", 25, "Botanist", "Gentle, observant, scholarly", ["plants", "lake"], "house_north", "woodland_park", "park", "woodland_park", (14.0, 18.0), "#52b788"),
-        (17, "Lucas", 30, "Delivery Driver", "Punctual, talkative, upbeat", ["roads", "food"], "house_east", "general_store", "general_store", "shopping_mall", (2.0, -12.0), "#f77f00"),
-        (18, "Hannah", 42, "Doctor", "Focused, caring, analytical", ["health", "reading"], "house_south", "hospital", "hospital", "hospital", (29.0, -12.0), "#90e0ef"),
-        (19, "Owen", 47, "Police Chief", "Protective, observant, steady", ["law", "chess"], "west_bungalow", "police_station", "police_station", "police_station", (-29.0, -12.0), "#1d3557"),
-        (20, "Priya", 39, "Mall Manager", "Ambitious, organized, polite", ["retail", "events"], "house_east", "shopping_mall", "shopping_mall", "shopping_mall", (60.0, -1.0), "#7209b7"),
-        (21, "Victor", 52, "Architect", "Thoughtful, precise, cultured", ["buildings", "parks"], "house_south", "town_square", "town_square", "woodland_park", (1.0, -4.0), "#5c677d"),
-        (22, "Nora", 45, "Florist", "Cheerful, nurturing, artistic", ["flowers", "tea"], "west_bungalow", "park", "park", "general_store", (12.0, 18.0), "#ff758f"),
-        (23, "Daniel", 56, "Accountant", "Methodical, quiet, loyal", ["finance", "walking"], "house_east", "general_store", "house_east", "general_store", (12.0, -22.0), "#4a5759"),
-        (24, "Grace", 49, "Nurse", "Warm, tireless, empathetic", ["care", "gardening"], "house_north", "hospital", "hospital", "town_bakery", (28.0, -16.0), "#48cae4"),
-        (25, "Arthur", 67, "Retired Teacher", "Wise, storyteller, kind", ["history", "reading"], "house_south", "woodland_park", "town_square", "woodland_park", (-2.0, -5.0), "#8d99ae"),
-        (26, "Evelyn", 72, "Retired Baker", "Sweet, nostalgic, observant", ["baking", "gossip"], "house_north", "town_bakery", "town_bakery", "town_square", (-17.0, -1.0), "#d4a373"),
-        (27, "Walter", 76, "Retired Angler", "Patient, humorous, calm", ["fishing", "nature"], "west_bungalow", "lake", "lake", "lake", (28.0, 26.0), "#588157"),
-        (28, "Beatrice", 64, "Librarian", "Curious, articulate, serene", ["books", "parks"], "house_east", "town_square", "town_square", "park", (5.0, 2.0), "#9b5de5"),
-        (29, "George", 74, "Retired Mason", "Sturdy, proud, friendly", ["stonework", "walks"], "west_bungalow", "workshop", "workshop", "town_square", (17.0, 1.0), "#7f5539"),
-        (30, "Martha", 69, "Community Elder", "Welcoming, perceptive, warm", ["community", "flowers"], "house_south", "park", "park", "shopping_mall", (16.0, 16.0), "#bc6c25"),
+        # Kids (ages 6-12)
+        (6, "Maya", 7, "Kid", "Playful, energetic, curious", ["games", "animals"], "house_north", "park", "house_north", "park", (-14.0, -21.0), "#ff9f1c"),
+        (7, "Toby", 10, "Kid", "Adventurous, friendly, fast", ["skateboarding", "fishing"], "house_south", "lake", "town_square", "lake", (-2.0, 4.0), "#2ec4b6"),
+        (8, "Sam", 9, "Kid", "Inquisitive, cheerful, active", ["bugs", "trees"], "house_east", "park", "house_east", "park", (15.0, -21.0), "#ffd166"),
+        (9, "Pip", 6, "Kid", "Bubbly, imaginative, giggling", ["clouds", "ducks"], "west_bungalow", "park", "west_bungalow", "park", (-31.0, 14.0), "#ff758f"),
+        (10, "Benny", 11, "Kid", "Clever, sporty, talkative", ["soccer", "puzzles"], "house_south", "woodland_park", "town_square", "woodland_park", (2.0, -3.0), "#4cc9f0"),
+        # Teens (13-17)
+        (11, "Sophie", 16, "Student", "Creative, dreamy, artistic", ["sketching", "music"], "west_bungalow", "woodland_park", "west_bungalow", "woodland_park", (-29.0, 14.0), "#e0aaff"),
+        (12, "Lily", 14, "Student", "Social, fashionable, upbeat", ["shopping", "coffee"], "house_south", "shopping_mall", "house_south", "shopping_mall", (-12.0, 2.0), "#ff6b6b"),
+        # Young & Middle-Aged Adults
+        (13, "Noah", 21, "Barista", "Laid-back, witty, musical", ["coffee", "guitar"], "house_north", "town_bakery", "town_square", "town_bakery", (-5.0, 1.0), "#a8dadc"),
+        (14, "Ava", 26, "Paramedic", "Calm, brave, compassionate", ["medicine", "running"], "house_east", "hospital", "hospital", "hospital", (30.0, -14.0), "#e63946"),
+        (15, "Liam", 29, "Police Officer", "Vigilant, fair, disciplined", ["fitness", "town safety"], "west_bungalow", "police_station", "police_station", "town_square", (-29.0, -14.0), "#457b9d"),
+        (16, "Zoe", 22, "Retail Clerk", "Enthusiastic, helpful, trendy", ["fashion", "socializing"], "house_south", "shopping_mall", "shopping_mall", "shopping_mall", (56.0, -2.0), "#f72585"),
+        (17, "Ethan", 33, "Carpenter", "Hardworking, patient, grounded", ["woodwork", "hiking"], "west_bungalow", "workshop", "west_bungalow", "workshop", (-28.0, 18.0), "#b5651d"),
+        (18, "Chloe", 25, "Botanist", "Gentle, observant, scholarly", ["plants", "lake"], "house_north", "woodland_park", "park", "woodland_park", (14.0, 18.0), "#52b788"),
+        (19, "Hannah", 42, "Doctor", "Focused, caring, analytical", ["health", "reading"], "house_south", "hospital", "hospital", "hospital", (29.0, -12.0), "#90e0ef"),
+        (20, "Owen", 47, "Police Chief", "Protective, observant, steady", ["law", "chess"], "west_bungalow", "police_station", "police_station", "police_station", (-29.0, -12.0), "#1d3557"),
+        (21, "Priya", 39, "Mall Manager", "Ambitious, organized, polite", ["retail", "events"], "house_east", "shopping_mall", "shopping_mall", "shopping_mall", (60.0, -1.0), "#7209b7"),
+        (22, "Victor", 52, "Architect", "Thoughtful, precise, cultured", ["buildings", "parks"], "house_south", "town_square", "town_square", "woodland_park", (1.0, -4.0), "#5c677d"),
+        # Seniors
+        (23, "Arthur", 67, "Retired Teacher", "Wise, storyteller, kind", ["history", "reading"], "house_south", "woodland_park", "town_square", "woodland_park", (-2.0, -5.0), "#8d99ae"),
+        (24, "Evelyn", 72, "Retired Baker", "Sweet, nostalgic, observant", ["baking", "gossip"], "house_north", "town_bakery", "town_bakery", "town_square", (-17.0, -1.0), "#d4a373"),
+        (25, "Walter", 76, "Retired Angler", "Patient, humorous, calm", ["fishing", "nature"], "west_bungalow", "lake", "lake", "lake", (28.0, 26.0), "#588157"),
     ]
 
     for spec in extras_spec:

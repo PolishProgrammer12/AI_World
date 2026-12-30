@@ -103,6 +103,16 @@ func set_navigation_target(target_pos: Vector3) -> void:
 	_nav_agent.target_position = target_pos
 
 
+func teleport_to(target_pos: Vector3) -> void:
+	global_position = target_pos
+	velocity = Vector3.ZERO
+	_last_progress_pos = target_pos
+	_stuck_timer = 0.0
+	_arrived_emitted = true
+	if _nav_agent != null:
+		_nav_agent.target_position = target_pos
+
+
 func _physics_process(delta: float) -> void:
 	if _paused or _nav_agent == null:
 		_animate_idle(delta)

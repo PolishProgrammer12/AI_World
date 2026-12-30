@@ -285,6 +285,11 @@ unique_name_in_owner = true
 layout_mode = 2
 text = "Go"
 
+[node name="TeleportCharacterButton" type="Button" parent="UI/WorldHUD/LeftPanel/LeftMargin/LeftScroll/LeftVBox/MoveRow"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Teleport"
+
 [node name="SepMem" type="HSeparator" parent="UI/WorldHUD/LeftPanel/LeftMargin/LeftScroll/LeftVBox"]
 layout_mode = 2
 

@@ -14,7 +14,7 @@ def test_world_state_has_locations_and_five_inhabitants() -> None:
         data = resp.json()
         assert data["day"] >= 1
         assert len(data["locations"]) == 14
-        assert len(data["inhabitants"]) == 30
+        assert len(data["inhabitants"]) == 25
 
 
 def test_world_control_pause_and_speed() -> None:
@@ -43,3 +43,16 @@ def test_move_inhabitant_valid_and_invalid() -> None:
             json={"target_location": "park"},
         )
         assert bad_resp.status_code == 404
+
+
+def test_teleport_inhabitant_updates_location_and_position() -> None:
+    with TestClient(app) as client:
+        resp = client.post(
+            "/world/inhabitants/character_006/teleport",
+            json={"target_location": "shopping_mall"},
+        )
+        assert resp.status_code == 200
+        body = resp.json()
+        assert body["current_location"] == "shopping_mall"
+        assert body["target_location"] == "shopping_mall"
+        assert body["position"]["x"] == 64.0

@@ -164,6 +164,17 @@ Open `godot-game/project.godot` in Godot 4.3+ (tested on **Godot 4.8**) and pres
   - Fixed stuck navigation by moving all 14 location waypoints outside building colliders onto walkable entrances, separating character collision layers (`layer = 2`, `mask = 1`), increasing `NavigationAgent3D` arrival radius, and adding a `3.5s` stuck-recovery check.
   - Updated `Main.tscn` and `WorldHUD.gd` with **Relationships**, **Recent Memories**, and a live **Recent World Events** panel, plus optimized roster rendering for 30 characters.
 
+### Milestone 4 (Polish): 25 Default Inhabitants, Working Teleport, Curved Roads & Street Details
+- **Default 25-Inhabitant Roster with Kids** (`backend/characters/roster.py`):
+  - Set default population to **25 inhabitants** (`character_001`–`character_025`), including **5 kids** (ages 6–11), teens (14–16), adults (21–52), and seniors (67–76).
+- **Working Teleport & Reliable Go** (`backend/simulation/world_manager.py`, `backend/api/routes.py`, `godot-game/scripts/BackendClient.gd`, `godot-game/characters/Inhabitant.gd`, `godot-game/environments/TownWorld.gd`, `godot-game/ui/WorldHUD.gd`, `godot-game/scenes/Main.tscn`):
+  - Added `POST /world/inhabitants/{id}/teleport`, WebSocket `teleport_inhabitant`, `Inhabitant.teleport_to()`, and a **Teleport** button next to **Go** in the Character Inspector.
+  - Added HTTP fallback for **Go** and **Teleport** when WebSocket is disconnected.
+- **Curved Wonky Roads & Street Details** (`godot-game/environments/TownWorld.gd`):
+  - Added `_build_curved_road()` with raised stone sidewalks/curbs and dashed markings to replace rigid 90-degree district roads with curved, organic routes.
+  - Added `_build_road_details()` placing **trash bins**, **trash bags & litter**, **fire hydrants**, **fire extinguishers**, **road signs**, and **storm drains** along the streets.
+
+
 
 
 

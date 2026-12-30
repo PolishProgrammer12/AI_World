@@ -44,6 +44,7 @@ var _location_ids: Array[String] = []
 @onready var _need_comfort: ProgressBar = %ComfortBar
 @onready var _dest_option: OptionButton = %DestinationOption
 @onready var _send_char_btn: Button = %SendCharacterButton
+@onready var _teleport_char_btn: Button = %TeleportCharacterButton
 
 @onready var _ai_drawer: PanelContainer = %AIDrawer
 @onready var _backend_label: Label = %BackendStatusValue
@@ -80,6 +81,7 @@ func _ready() -> void:
 	_speed_4x_btn.pressed.connect(func(): _set_speed(4.0))
 	_ai_toggle_btn.pressed.connect(_on_ai_toggle_pressed)
 	_send_char_btn.pressed.connect(_on_send_char_pressed)
+	_teleport_char_btn.pressed.connect(_on_teleport_char_pressed)
 
 	_refresh_btn.pressed.connect(_on_refresh_pressed)
 	_send_test_btn.pressed.connect(_on_send_test_pressed)
@@ -112,6 +114,13 @@ func _on_send_char_pressed() -> void:
 		return
 	var target_id := _location_ids[_dest_option.selected]
 	_backend.send_move_inhabitant(_selected_char_id, target_id)
+
+
+func _on_teleport_char_pressed() -> void:
+	if _selected_char_id.is_empty() or _dest_option.selected < 0:
+		return
+	var target_id := _location_ids[_dest_option.selected]
+	_backend.send_teleport_inhabitant(_selected_char_id, target_id)
 
 
 func _on_world_clock_updated(day: int, time_minutes: float, paused: bool, speed: float) -> void:
