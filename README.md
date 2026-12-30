@@ -183,6 +183,21 @@ Open `godot-game/project.godot` in Godot 4.3+ (tested on **Godot 4.8**) and pres
 - **Expanded Nature Swarm**:
   - Increased foliage density to **170+ trees** (Spruce/Pine, Birch, Oak), **120+ bushes/shrubs**, and **250+ grass tufts** across the 220×220 world.
 
+### Milestone 5 (Part 1): `1000×1000` Map, Realistic Roads, Crosswalk Routing & Vehicles
+- **`1000×1000` World & Expanded Buildings** (`godot-game/environments/TownWorld.gd`, `godot-game/scripts/CameraController.gd`):
+  - Expanded terrain to `1000 × 1000`, updated camera bounds (`-460..460`, max zoom `240.0`, pan speed `65.0`), and added `NavigationMesh.filter_baking_aabb` for fast baking.
+  - Added **City Hall**, **Fire Station**, **Public Library**, **Sunset Apartments**, **Town School**, **Highway Gas Station**, **Pine Cottage**, and **Hillside Home** along a new **Civic Boulevard**, with zero road overlap.
+  - Expanded countryside foliage to **320+ trees**, **165+ bushes**, and **300+ grass tufts**.
+- **Realistic Roads, Bigger Walkways & Crosswalk-Enforced NPC Routing**:
+  - Widened avenues (`6.0m` asphalt with white edge lines and yellow center lines), raised sidewalks (`2.2m` / `1.8m`), and connecting walkways (`2.4m`), plus extended the 4-lane **Northern Highway** to `960m` (`z = -110`).
+  - Added `_add_road_nav_blocker()` between zebra crosswalks so `NavigationMesh` routes NPCs along sidewalks, walkways, and zebra crossings.
+- **Three Economic-Class Vehicles** (`godot-game/scripts/Vehicle.gd`):
+  - Added autonomous `Curve3D` vehicles with rotating wheels, simulation pause/speed sync, and night-activated headlights:
+    - **SUV** (roof rack, bull bar, rear spare tire) on the Outer Arterial & Highway loop.
+    - **Rich Luxury Sports Car** (metallic red, panoramic glass, rear spoiler, twin exhausts) on the City Center & Mall Parkway loop.
+    - **Poor Beater Car** (faded paint, mismatched primer hood/door, rusty bumpers/rims) on the West Suburban & Neighborhood loop.
+
+
 
 
 
