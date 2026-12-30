@@ -174,6 +174,16 @@ Open `godot-game/project.godot` in Godot 4.3+ (tested on **Godot 4.8**) and pres
   - Added `_build_curved_road()` with raised stone sidewalks/curbs and dashed markings to replace rigid 90-degree district roads with curved, organic routes.
   - Added `_build_road_details()` placing **trash bins**, **trash bags & litter**, **fire hydrants**, **fire extinguishers**, **road signs**, and **storm drains** along the streets.
 
+### Smooth `Curve3D` Roads, Aligned Plots & Dense Nature Swarm
+- **Smooth Connected `Curve3D` Roads** (`godot-game/environments/TownWorld.gd`):
+  - Replaced jagged road segments with `_build_smooth_road()` using Godot `Curve3D` spline interpolation and circular `CylinderMesh` joint caps on both asphalt and stone sidewalks for seamless, gap-free curves.
+  - Connected all district loops end-to-end (**Northbound Highway Connector**, **Mall Parkway & East Bypass**, **West Suburban Loop**, and **South Woods & Woodland Park Loop**) with zero sudden dead-end openings.
+- **Aligned Buildings & Waypoints** (`godot-game/environments/TownWorld.gd`, `backend/characters/roster.py`):
+  - Aligned **West Bungalow**, **Maple House**, **Oak Residence**, and **Police Station** cleanly with adjacent roads and walkways, and updated `police_station` and `west_bungalow` entrance coordinates.
+- **Expanded Nature Swarm**:
+  - Increased foliage density to **170+ trees** (Spruce/Pine, Birch, Oak), **120+ bushes/shrubs**, and **250+ grass tufts** across the 220×220 world.
+
+
 
 
 

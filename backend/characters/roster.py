@@ -65,7 +65,7 @@ def create_default_locations() -> list[LocationInfo]:
             id="police_station",
             name="Police Station",
             category="service",
-            position=Vec3(x=-31.5, y=0.0, z=-14.0),
+            position=Vec3(x=-31.5, y=0.0, z=-6.5),
         ),
         LocationInfo(
             id="hospital",
@@ -83,7 +83,7 @@ def create_default_locations() -> list[LocationInfo]:
             id="west_bungalow",
             name="West Bungalow",
             category="house",
-            position=Vec3(x=-31.5, y=0.0, z=14.0),
+            position=Vec3(x=-31.5, y=0.0, z=11.5),
         ),
         LocationInfo(
             id="shopping_mall",

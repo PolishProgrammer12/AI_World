@@ -119,30 +119,47 @@ func _build_town_geometry() -> void:
 	_create_visual_box_mat("SouthNeighborhoodRoad", Vector3(-14, 0.015, 24), Vector3(32, 0.03, 4.2), _mat_asphalt)
 	_create_visual_box_mat("NorthServiceConnector", Vector3(0, 0.015, -24), Vector3(60, 0.03, 4.2), _mat_asphalt)
 
-	# Branching District Roads (curved, wonky, and organic instead of rigid 90-degree lines)
-	_build_curved_road([
-		Vector3(-12, 0, -24), Vector3(-13.5, 0, -34), Vector3(-10.5, 0, -48),
-		Vector3(-13.0, 0, -63), Vector3(-12.0, 0, -78),
+	# Branching District Roads (smooth Curve3D splines, fully connected with zero gaps)
+	# 1. Northbound Highway Connector: smoothly sweeps from NorthServiceConnector (-12, -24) to Northern Highway (-12, -80)
+	_build_smooth_road([
+		Vector3(-12, 0, -24),
+		Vector3(-14, 0, -40),
+		Vector3(-10, 0, -60),
+		Vector3(-12, 0, -80),
 	], 4.8, true, true)
-	_build_curved_road([
-		Vector3(28, 0, 0), Vector3(41, 0, -1.8), Vector3(55, 0, 1.4),
-		Vector3(69, 0, -1.2), Vector3(82, 0, 0),
+
+	# 2. Mall Parkway & East Bypass: smoothly curves from EastServiceRoad (28, 0) past Grandview Mall to Northern Highway (82, -80)
+	_build_smooth_road([
+		Vector3(28, 0, 0),
+		Vector3(46, 0, -1),
+		Vector3(64, 0, 0),
+		Vector3(80, 0, -4),
+		Vector3(82, 0, -22),
+		Vector3(80, 0, -50),
+		Vector3(82, 0, -80),
 	], 4.8, true, true)
-	_build_curved_road([
-		Vector3(82, 0, 0), Vector3(84.2, 0, -18), Vector3(80.5, 0, -38),
-		Vector3(83.5, 0, -58), Vector3(82, 0, -78),
-	], 4.6, true, true)
-	_build_curved_road([
-		Vector3(-28, 0, 18), Vector3(-40, 0, 16.2), Vector3(-53, 0, 20.5),
-		Vector3(-64, 0, 15.0),
+
+	# 3. West Suburban Loop: smoothly connects WestServiceRoad (z=18) through West Outskirt Lane back to WestServiceRoad (z=-14)
+	_build_smooth_road([
+		Vector3(-28, 0, 18),
+		Vector3(-46, 0, 19),
+		Vector3(-62, 0, 14),
+		Vector3(-64, 0, 0),
+		Vector3(-60, 0, -13),
+		Vector3(-44, 0, -14),
+		Vector3(-28, 0, -14),
 	], 4.0, true, false)
-	_build_curved_road([
-		Vector3(-64, 0, 40), Vector3(-66.5, 0, 26), Vector3(-64, 0, 15),
-		Vector3(-61.5, 0, 2), Vector3(-64.5, 0, -12),
-	], 4.0, true, false)
-	_build_curved_road([
-		Vector3(-8, 0, 24), Vector3(-9.8, 0, 36), Vector3(-6.2, 0, 50),
-		Vector3(-9.0, 0, 62), Vector3(-6.0, 0, 68), Vector3(12, 0, 69.5), Vector3(32, 0, 67.0),
+
+	# 4. South Woods & Woodland Park Loop: smoothly sweeps from SouthNeighborhoodRoad (-8, 24) around Woodland Park back to EastServiceRoad (28, 26)
+	_build_smooth_road([
+		Vector3(-8, 0, 24),
+		Vector3(-10, 0, 44),
+		Vector3(-7, 0, 62),
+		Vector3(2, 0, 68),
+		Vector3(20, 0, 67),
+		Vector3(31, 0, 56),
+		Vector3(29, 0, 38),
+		Vector3(28, 0, 26),
 	], 4.2, true, true)
 
 	var line_mat := Mats.make_flat_material(Color(0.85, 0.82, 0.65), 0.8)
@@ -173,17 +190,17 @@ func _build_town_geometry() -> void:
 	_create_walkway(Vector3(-15, 0, 11.2), Vector3(-15, 0, 2.6))
 	_create_mailbox(Vector3(-13.4, 0, 4.0))
 
-	_build_cottage("West Bungalow", Vector3(-36.5, 0, 14), Color(0.88, 0.78, 0.68), Color(0.32, 0.46, 0.34), PI * 0.5)
-	_create_walkway(Vector3(-33.8, 0, 14), Vector3(-30.1, 0, 14))
-	_create_mailbox(Vector3(-30.8, 0, 15.4))
+	_build_cottage("West Bungalow", Vector3(-36.5, 0, 11.5), Color(0.88, 0.78, 0.68), Color(0.32, 0.46, 0.34), PI * 0.5)
+	_create_walkway(Vector3(-33.8, 0, 11.5), Vector3(-30.1, 0, 11.5))
+	_create_mailbox(Vector3(-30.8, 0, 12.9))
 
-	_build_cottage("Maple House", Vector3(-36.5, 0, 29), Color(0.82, 0.84, 0.88), Color(0.45, 0.30, 0.24), PI * 0.5)
-	_create_walkway(Vector3(-33.8, 0, 29), Vector3(-30.1, 0, 29))
-	_create_mailbox(Vector3(-30.8, 0, 30.4))
+	_build_cottage("Maple House", Vector3(-36.5, 0, 27.5), Color(0.82, 0.84, 0.88), Color(0.45, 0.30, 0.24), PI * 0.5)
+	_create_walkway(Vector3(-33.8, 0, 27.5), Vector3(-30.1, 0, 27.5))
+	_create_mailbox(Vector3(-30.8, 0, 28.9))
 
-	_build_cottage("Oak Residence", Vector3(-15, 0, 32), Color(0.86, 0.82, 0.70), Color(0.34, 0.36, 0.48), PI)
-	_create_walkway(Vector3(-15, 0, 29.4), Vector3(-15, 0, 26.1))
-	_create_mailbox(Vector3(-13.6, 0, 27.0))
+	_build_cottage("Oak Residence", Vector3(-16.5, 0, 31.5), Color(0.86, 0.82, 0.70), Color(0.34, 0.36, 0.48), PI)
+	_create_walkway(Vector3(-16.5, 0, 28.9), Vector3(-16.5, 0, 26.1))
+	_create_mailbox(Vector3(-15.1, 0, 27.0))
 
 	# City Center Workplaces & Shop (all clear of roads, with connecting paths)
 	_build_bakery(Vector3(-17, 0, -6.5))
@@ -195,9 +212,9 @@ func _build_town_geometry() -> void:
 	_build_general_store(Vector3(8.5, 0, -11.5))
 	_create_walkway(Vector3(5.5, 0, -11.5), Vector3(2.6, 0, -11.5))
 
-	# Town Services: Police Station & Hospital
-	_build_police_station(Vector3(-37.5, 0, -14))
-	_create_walkway(Vector3(-33.5, 0, -14), Vector3(-30.1, 0, -14))
+	# Town Services: Police Station & Hospital (aligned cleanly with West/East Service Roads)
+	_build_police_station(Vector3(-37.5, 0, -6.5))
+	_create_walkway(Vector3(-33.5, 0, -6.5), Vector3(-30.1, 0, -6.5))
 
 	_build_hospital(Vector3(38.5, 0, -14))
 	_create_walkway(Vector3(34.0, 0, -14), Vector3(30.1, 0, -14))
@@ -582,52 +599,99 @@ func _build_park(pos: Vector3) -> void:
 	_add_location_label("Willow Park", pos + Vector3(0, 3.8, 0))
 
 
-func _build_curved_road(points: Array, width: float, add_sidewalks: bool = true, add_dashes: bool = true) -> void:
+func _build_smooth_road(control_points: Array, width: float, add_sidewalks: bool = true, add_dashes: bool = true) -> void:
+	if control_points.size() < 2:
+		return
+
+	var curve := Curve3D.new()
+	curve.bake_interval = 1.5
+	for i in range(control_points.size()):
+		var pt: Vector3 = control_points[i]
+		var prev_pt: Vector3 = control_points[maxi(0, i - 1)]
+		var next_pt: Vector3 = control_points[mini(control_points.size() - 1, i + 1)]
+		var tangent := (next_pt - prev_pt) * 0.25
+		curve.add_point(pt, -tangent, tangent)
+
+	var total_len := curve.get_baked_length()
+	if total_len < 0.5:
+		return
+
+	var step := 2.4
+	var count := maxi(2, int(ceil(total_len / step)))
+	var samples: Array[Vector3] = []
+	for s in range(count + 1):
+		var d := minf(total_len, float(s) * (total_len / float(count)))
+		samples.append(curve.sample_baked(d))
+
 	var line_mat := Mats.make_flat_material(Color(0.86, 0.82, 0.64), 0.8)
-	for i in range(points.size() - 1):
-		var a: Vector3 = points[i]
-		var b: Vector3 = points[i + 1]
+	var curb_width := width + 1.3
+
+	for i in range(samples.size()):
+		var p := samples[i]
+		# Seamless circular road & sidewalk joint cap at every sample point
+		var cap := MeshInstance3D.new()
+		var cyl := CylinderMesh.new()
+		cyl.top_radius = width * 0.5
+		cyl.bottom_radius = width * 0.5
+		cyl.height = 0.032
+		cyl.radial_segments = 12
+		cap.mesh = cyl
+		cap.set_surface_override_material(0, _mat_asphalt)
+		cap.position = Vector3(p.x, 0.016, p.z)
+		_nav_region.add_child(cap)
+
+		if add_sidewalks:
+			var curb_cap := MeshInstance3D.new()
+			var ccyl := CylinderMesh.new()
+			ccyl.top_radius = curb_width * 0.5
+			ccyl.bottom_radius = curb_width * 0.5
+			ccyl.height = 0.022
+			ccyl.radial_segments = 12
+			curb_cap.mesh = ccyl
+			curb_cap.set_surface_override_material(0, _mat_stone)
+			curb_cap.position = Vector3(p.x, 0.011, p.z)
+			_nav_region.add_child(curb_cap)
+
+		if i == samples.size() - 1:
+			continue
+
+		var a := samples[i]
+		var b := samples[i + 1]
 		var diff := b - a
 		var seg_len := Vector2(diff.x, diff.z).length()
-		if seg_len < 0.2:
+		if seg_len < 0.05:
 			continue
 		var mid := (a + b) * 0.5
 		var angle := atan2(diff.x, diff.z)
 
+		if add_sidewalks:
+			var curb := MeshInstance3D.new()
+			var cbox := BoxMesh.new()
+			cbox.size = Vector3(curb_width, 0.022, seg_len + 0.1)
+			curb.mesh = cbox
+			curb.set_surface_override_material(0, _mat_stone)
+			curb.position = Vector3(mid.x, 0.011, mid.z)
+			curb.rotation.y = angle
+			_nav_region.add_child(curb)
+
 		var road := MeshInstance3D.new()
 		var box := BoxMesh.new()
-		box.size = Vector3(width, 0.03, seg_len + 1.1)
+		box.size = Vector3(width, 0.032, seg_len + 0.1)
 		road.mesh = box
 		road.set_surface_override_material(0, _mat_asphalt)
-		road.position = Vector3(mid.x, 0.015, mid.z)
+		road.position = Vector3(mid.x, 0.016, mid.z)
 		road.rotation.y = angle
 		_nav_region.add_child(road)
 
-		if add_sidewalks:
-			var perp := Vector3(cos(angle), 0, -sin(angle)) * (width * 0.5 + 0.55)
-			for side in [-1.0, 1.0]:
-				var curb := MeshInstance3D.new()
-				var cbox := BoxMesh.new()
-				cbox.size = Vector3(1.1, 0.05, seg_len + 0.9)
-				curb.mesh = cbox
-				curb.set_surface_override_material(0, _mat_stone)
-				curb.position = Vector3(mid.x + perp.x * side, 0.025, mid.z + perp.z * side)
-				curb.rotation.y = angle
-				_nav_region.add_child(curb)
-
-		if add_dashes:
-			var steps := maxi(1, int(seg_len / 4.5))
-			for s in range(steps):
-				var t := (float(s) + 0.5) / float(steps)
-				var dp := a.lerp(b, t)
-				var dash := MeshInstance3D.new()
-				var dbox := BoxMesh.new()
-				dbox.size = Vector3(0.16, 0.01, 1.8)
-				dash.mesh = dbox
-				dash.set_surface_override_material(0, line_mat)
-				dash.position = Vector3(dp.x, 0.035, dp.z)
-				dash.rotation.y = angle
-				_nav_region.add_child(dash)
+		if add_dashes and i % 2 == 0:
+			var dash := MeshInstance3D.new()
+			var dbox := BoxMesh.new()
+			dbox.size = Vector3(0.16, 0.01, minf(1.5, seg_len * 0.7))
+			dash.mesh = dbox
+			dash.set_surface_override_material(0, line_mat)
+			dash.position = Vector3(mid.x, 0.036, mid.z)
+			dash.rotation.y = angle
+			_nav_region.add_child(dash)
 
 
 func _build_road_details() -> void:
@@ -835,17 +899,16 @@ func _build_biomes_and_foliage() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 202612
 
-	# 1. Irregular dense tree biomes across the 220x220 world (110+ trees)
+	# 1. Irregular dense tree biomes across the 220x220 world (170+ trees)
 	var placed_trees := 0
 	var attempts := 0
-	while placed_trees < 115 and attempts < 800:
+	while placed_trees < 170 and attempts < 1400:
 		attempts += 1
-		var tx := rng.randf_range(-100.0, 100.0)
-		var tz := rng.randf_range(-70.0, 98.0)
+		var tx := rng.randf_range(-102.0, 102.0)
+		var tz := rng.randf_range(-70.0, 100.0)
 		if not _is_clear_for_foliage(tx, tz):
 			continue
-		var scale_f := rng.randf_range(0.82, 1.42)
-		# Biome selection by region with natural blending
+		var scale_f := rng.randf_range(0.80, 1.45)
 		if tz < -28.0:
 			if rng.randf() < 0.8:
 				_create_spruce_tree(Vector3(tx, 0, tz), scale_f)
@@ -866,9 +929,9 @@ func _build_biomes_and_foliage() -> void:
 				_create_spruce_tree(Vector3(tx, 0, tz), scale_f)
 		placed_trees += 1
 
-	# 2. Bushes around buildings, roadsides, and woodland edges (65+ bushes)
+	# 2. Bushes & flowering shrubs around buildings, roadsides, and woodland edges (120+ plants)
 	var fixed_bushes := [
-		Vector3(-33.5, 0, -18.0), Vector3(-33.5, 0, -10.0), Vector3(34.5, 0, -18.5),
+		Vector3(-33.5, 0, -10.5), Vector3(-33.5, 0, -2.5), Vector3(34.5, 0, -18.5),
 		Vector3(34.5, 0, -9.5), Vector3(29.5, 0, 31.5), Vector3(31.5, 0, 19.5),
 		Vector3(-19.5, 0, 13.0), Vector3(-11.0, 0, 13.0), Vector3(-21.5, 0, -6.5),
 		Vector3(21.5, 0, 7.5), Vector3(12.5, 0, -11.5),
@@ -879,20 +942,20 @@ func _build_biomes_and_foliage() -> void:
 
 	var placed_bushes := 0
 	var b_attempts := 0
-	while placed_bushes < 58 and b_attempts < 400:
+	while placed_bushes < 115 and b_attempts < 800:
 		b_attempts += 1
-		var bx := rng.randf_range(-96.0, 96.0)
-		var bz := rng.randf_range(-68.0, 95.0)
+		var bx := rng.randf_range(-100.0, 100.0)
+		var bz := rng.randf_range(-68.0, 98.0)
 		if not _is_clear_for_foliage(bx, bz):
 			continue
 		var col := Color(0.15, 0.43, 0.20) if placed_bushes % 2 == 0 else Color(0.22, 0.52, 0.24)
-		_create_bush(Vector3(bx, 0, bz), rng.randf_range(0.65, 1.15), col)
+		_create_bush(Vector3(bx, 0, bz), rng.randf_range(0.62, 1.18), col)
 		placed_bushes += 1
 
-	# 3. Grass tufts scattered across open fields (180+ tufts)
+	# 3. Grass tufts scattered across open fields (250+ tufts)
 	var placed_grass := 0
 	var g_attempts := 0
-	while placed_grass < 185 and g_attempts < 900:
+	while placed_grass < 250 and g_attempts < 1300:
 		g_attempts += 1
 		var gx := rng.randf_range(-100.0, 100.0)
 		var gz := rng.randf_range(-70.0, 98.0)
