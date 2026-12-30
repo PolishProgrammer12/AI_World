@@ -34,6 +34,9 @@ var _location_ids: Array[String] = []
 @onready var _insp_target: Label = %InspectorTarget
 @onready var _insp_activity: Label = %InspectorActivity
 @onready var _insp_reason: Label = %InspectorReason
+@onready var _insp_relationships: Label = %InspectorRelationships
+@onready var _insp_memories: Label = %InspectorMemories
+@onready var _events_log: TextEdit = %EventsLog
 @onready var _need_hunger: ProgressBar = %HungerBar
 @onready var _need_energy: ProgressBar = %EnergyBar
 @onready var _need_social: ProgressBar = %SocialBar
@@ -62,6 +65,8 @@ func _ready() -> void:
 
 	_backend.status_received.connect(_on_status_received)
 	_backend.test_response_received.connect(_on_test_response_received)
+	_backend.world_state_received.connect(_on_world_state_events)
+	_backend.world_event_received.connect(_on_world_event_received)
 	_backend.websocket_state_changed.connect(_on_ws_state_changed)
 	_backend.request_failed.connect(_on_request_failed)
 
@@ -121,28 +126,31 @@ func _on_world_clock_updated(day: int, time_minutes: float, paused: bool, speed:
 
 
 func _on_roster_updated(inhabitants: Array, locations: Array) -> void:
-	for child in _roster_box.get_children():
-		child.queue_free()
+	if _roster_box.get_child_count() != inhabitants.size():
+		for child in _roster_box.get_children():
+			child.queue_free()
 
-	for char_data in inhabitants:
-		if not (char_data is Dictionary):
-			continue
-		var cid := str(char_data.get("id", ""))
-		var cname := str(char_data.get("name", cid))
-		var occ := str(char_data.get("occupation", ""))
-		var btn := Button.new()
-		btn.text = "%s (%s)" % [cname, occ]
-		btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		btn.pressed.connect(func(): _town_world.select_inhabitant(cid))
-		_roster_box.add_child(btn)
+		for char_data in inhabitants:
+			if not (char_data is Dictionary):
+				continue
+			var cid := str(char_data.get("id", ""))
+			var cname := str(char_data.get("name", cid))
+			var age := int(char_data.get("age", 0))
+			var occ := str(char_data.get("occupation", ""))
+			var btn := Button.new()
+			btn.text = "%s (%d, %s)" % [cname, age, occ]
+			btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
+			btn.pressed.connect(func(): _town_world.select_inhabitant(cid))
+			_roster_box.add_child(btn)
 
-	_dest_option.clear()
-	_location_ids.clear()
-	for loc in locations:
-		if not (loc is Dictionary):
-			continue
-		_location_ids.append(str(loc.get("id", "")))
-		_dest_option.add_item(str(loc.get("name", "")))
+	if _location_ids.size() != locations.size():
+		_dest_option.clear()
+		_location_ids.clear()
+		for loc in locations:
+			if not (loc is Dictionary):
+				continue
+			_location_ids.append(str(loc.get("id", "")))
+			_dest_option.add_item(str(loc.get("name", "")))
 
 
 func _on_inhabitant_selected(data: Dictionary) -> void:
@@ -192,6 +200,54 @@ func _on_inhabitant_selected(data: Dictionary) -> void:
 		_need_social.value = float(needs.get("social", 0.0))
 		_need_happiness.value = float(needs.get("happiness", 0.0))
 		_need_comfort.value = float(needs.get("comfort", 0.0))
+
+	var rels: Variant = data.get("relationships", [])
+	if rels is Array and rels.size() > 0:
+		var rel_lines: PackedStringArray = []
+		for r in rels:
+			if r is Dictionary:
+				rel_lines.append("• %s (Affinity %d): %s" % [
+					str(r.get("target_name", "?")),
+					int(r.get("affinity", 0)),
+					str(r.get("summary", "")),
+				])
+		_insp_relationships.text = "\n".join(rel_lines)
+	else:
+		_insp_relationships.text = "No relationships yet"
+
+	var mems: Variant = data.get("memories", [])
+	if mems is Array and mems.size() > 0:
+		var mem_lines: PackedStringArray = []
+		var count := mini(mems.size(), 6)
+		for i in range(count):
+			var m: Variant = mems[i]
+			if m is Dictionary:
+				mem_lines.append("• [%s] %s" % [
+					str(m.get("category", "short_term")),
+					str(m.get("summary", "")),
+				])
+		_insp_memories.text = "\n".join(mem_lines)
+	else:
+		_insp_memories.text = "No memories yet"
+
+
+func _on_world_state_events(world_data: Dictionary) -> void:
+	var events: Variant = world_data.get("recent_events", [])
+	if not (events is Array):
+		return
+	var lines: PackedStringArray = []
+	for ev in events:
+		if ev is Dictionary:
+			lines.append("[Day %s] %s" % [str(ev.get("day", 1)), str(ev.get("description", ""))])
+	_events_log.text = "\n".join(lines)
+
+
+func _on_world_event_received(ev: Dictionary) -> void:
+	var line := "[Day %s] %s" % [str(ev.get("day", 1)), str(ev.get("description", ""))]
+	if _events_log.text.is_empty():
+		_events_log.text = line
+	else:
+		_events_log.text = line + "\n" + _events_log.text
 
 
 func _on_refresh_pressed() -> void:

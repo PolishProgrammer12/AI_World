@@ -17,12 +17,14 @@ def build_character_decision_prompt(
     day: int,
     time_of_day_minutes: float,
     nearby_names: list[str],
+    memory_context: str = "",
 ) -> str:
     """Build a compact, structured prompt for an inhabitant's next meaningful decision."""
     loc_list = ", ".join(f"{loc.id} ({loc.name})" for loc in locations.values())
     needs = inhabitant.needs
     nearby_str = ", ".join(nearby_names) if nearby_names else "nobody nearby"
     goals_str = "; ".join(inhabitant.short_term_goals) or "enjoy the day"
+    mem_block = f"{memory_context}\n" if memory_context else ""
 
     return (
         f"Day {day}, Time {format_clock(time_of_day_minutes)}.\n"
@@ -37,6 +39,7 @@ def build_character_decision_prompt(
         f"Current location: {inhabitant.current_location} | Home: {inhabitant.home_location} | "
         f"Work: {inhabitant.work_location}\n"
         f"Nearby inhabitants: {nearby_str}\n"
+        f"{mem_block}"
         f"Valid target locations: {loc_list}\n\n"
         f"Choose the most fitting next action for {inhabitant.name}. "
         f"Use one of the exact location IDs above as 'target', set 'character_id' to '{inhabitant.id}', "

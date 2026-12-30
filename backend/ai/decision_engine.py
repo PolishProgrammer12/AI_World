@@ -152,6 +152,7 @@ class DecisionEngine:
         day: int,
         time_of_day_minutes: float,
         nearby_names: list[str],
+        memory_context: str = "",
     ) -> DecisionOutcome:
         """Choose the next action using urgent rules first, then LLM (with cooldown & fallback)."""
         urgent = self.evaluate_urgent_routine(inhabitant, time_of_day_minutes)
@@ -175,6 +176,7 @@ class DecisionEngine:
                 day=day,
                 time_of_day_minutes=time_of_day_minutes,
                 nearby_names=nearby_names,
+                memory_context=memory_context,
             )
             try:
                 decision, _raw, _model_used, _latency = (

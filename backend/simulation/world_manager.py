@@ -1,14 +1,17 @@
-"""World state manager for clock, needs simulation, and hybrid AI decisions."""
+"""World state manager for clock, needs, memories, conversations, and AI decisions."""
 
 from __future__ import annotations
 
 import asyncio
+import time
 from typing import Any
 
 from fastapi import WebSocket
 
+from backend.ai.conversation_engine import ConversationEngine
 from backend.ai.decision_engine import DecisionEngine
 from backend.characters.roster import create_default_locations, create_test_inhabitants
+from backend.memory.memory_manager import MemoryManager
 from backend.models.world_models import (
     InhabitantState,
     LocationInfo,
@@ -18,9 +21,15 @@ from backend.models.world_models import (
 
 
 class WorldManager:
-    """Maintains the authoritative world clock, needs, locations, and inhabitant decisions."""
+    """Maintains the authoritative world clock, needs, memories, conversations, and decisions."""
 
-    def __init__(self, decision_engine: DecisionEngine | None = None) -> None:
+    def __init__(
+        self,
+        decision_engine: DecisionEngine | None = None,
+        memory_manager: MemoryManager | None = None,
+        conversation_engine: ConversationEngine | None = None,
+        conversation_cooldown_seconds: float = 60.0,
+    ) -> None:
         self.day: int = 1
         self.time_of_day_minutes: float = 480.0  # 08:00
         self.paused: bool = False
@@ -32,9 +41,18 @@ class WorldManager:
             char.id: char for char in create_test_inhabitants()
         }
         self.decision_engine = decision_engine
+        self.memory_manager = memory_manager or MemoryManager()
+        self.conversation_engine = conversation_engine
+        self.conversation_cooldown_seconds = conversation_cooldown_seconds
+
+        for char in self.inhabitants.values():
+            self.memory_manager.sync_character_state(char)
+
         self._tick_task: asyncio.Task[None] | None = None
         self._running: bool = False
         self._pending_decisions: set[str] = set()
+        self._pending_conversations: set[tuple[str, str]] = set()
+        self._pair_chat_ts: dict[tuple[str, str], float] = {}
         self._ws_clients: set[WebSocket] = set()
         self._broadcast_counter: int = 0
 
@@ -64,7 +82,7 @@ class WorldManager:
             self._tick_task = None
 
     async def _clock_loop(self) -> None:
-        """Advance clock and needs independently of rendering."""
+        """Advance clock, needs, and co-located conversations independently of rendering."""
         minutes_per_second = 2.0
         tick_seconds = 0.5
         while self._running:
@@ -84,6 +102,7 @@ class WorldManager:
                         char.busy_until_minute = 0.0
 
             self._update_all_needs(delta_minutes)
+            self._check_co_located_conversations()
 
             self._broadcast_counter += 1
             if self._broadcast_counter >= 3:
@@ -102,7 +121,6 @@ class WorldManager:
 
         for char in self.inhabitants.values():
             n = char.needs
-            # Base decay per in-game minute
             n.hunger -= 0.08 * delta_minutes
             n.energy -= 0.06 * delta_minutes
             n.social -= 0.05 * delta_minutes
@@ -132,10 +150,97 @@ class WorldManager:
                         0.0, round(char.financial_status - 0.05 * delta_minutes, 2)
                     )
 
-            # Happiness drifts toward average of core needs
             avg_core = (n.hunger + n.energy + n.social + n.comfort) / 4.0
             n.happiness += (avg_core - n.happiness) * 0.01 * delta_minutes
             n.clamp_all()
+
+    def _check_co_located_conversations(self) -> None:
+        """Start conversations between inhabitants who are at the same destination."""
+        if self.conversation_engine is None:
+            return
+
+        by_loc: dict[str, list[InhabitantState]] = {}
+        for char in self.inhabitants.values():
+            if char.current_location == char.target_location and char.current_action != "sleep":
+                by_loc.setdefault(char.current_location, []).append(char)
+
+        now = time.monotonic()
+        for loc_id, group in by_loc.items():
+            if len(group) < 2:
+                continue
+            char_a, char_b = group[0], group[1]
+            pair_key = (min(char_a.id, char_b.id), max(char_a.id, char_b.id))
+            if pair_key in self._pending_conversations:
+                continue
+            last_chat = self._pair_chat_ts.get(pair_key, -9999.0)
+            if (now - last_chat) < self.conversation_cooldown_seconds:
+                continue
+
+            self._pending_conversations.add(pair_key)
+            self._pair_chat_ts[pair_key] = now
+            asyncio.create_task(self._run_conversation(char_a.id, char_b.id, loc_id, pair_key))
+
+    async def _run_conversation(
+        self,
+        char_a_id: str,
+        char_b_id: str,
+        loc_id: str,
+        pair_key: tuple[str, str],
+    ) -> None:
+        """Generate a conversation, update memories/relationships, and broadcast event."""
+        try:
+            char_a = self.inhabitants.get(char_a_id)
+            char_b = self.inhabitants.get(char_b_id)
+            if char_a is None or char_b is None or self.conversation_engine is None:
+                return
+
+            loc_name = self.locations[loc_id].name if loc_id in self.locations else loc_id
+            rel_hint = ""
+            for rel in char_a.relationships:
+                if rel.target_id == char_b.id:
+                    rel_hint = f"Affinity {rel.affinity:.0f}; last interaction: {rel.summary}"
+                    break
+
+            result = await self.conversation_engine.generate_conversation(
+                char_a=char_a,
+                char_b=char_b,
+                location_name=loc_name,
+                relationship_hint=rel_hint,
+            )
+
+            self.memory_manager.record_interaction(
+                char_a=char_a,
+                char_b=char_b,
+                location_id=loc_id,
+                summary=result.summary,
+                affinity_delta=result.affinity_delta,
+                importance=result.importance,
+                day=self.day,
+                time_minutes=self.time_of_day_minutes,
+            )
+
+            for ch in (char_a, char_b):
+                ch.needs.social = min(100.0, round(ch.needs.social + 14.0, 1))
+                ch.needs.happiness = min(100.0, round(ch.needs.happiness + 6.0, 1))
+
+            event = self.memory_manager.log_event(
+                day=self.day,
+                time_minutes=self.time_of_day_minutes,
+                event_type="conversation",
+                description=f"{char_a.name} & {char_b.name} at {loc_name}: {result.summary}",
+            )
+
+            await self._broadcast_json(
+                {"type": "world_event", "data": event.model_dump()}
+            )
+            await self._broadcast_json(
+                {"type": "inhabitant_updated", "data": char_a.model_dump()}
+            )
+            await self._broadcast_json(
+                {"type": "inhabitant_updated", "data": char_b.model_dump()}
+            )
+        finally:
+            self._pending_conversations.discard(pair_key)
 
     async def _broadcast_json(self, payload: dict[str, Any]) -> None:
         """Send a JSON message to all connected WebSocket clients."""
@@ -159,6 +264,7 @@ class WorldManager:
             speed_multiplier=self.speed_multiplier,
             locations=list(self.locations.values()),
             inhabitants=list(self.inhabitants.values()),
+            recent_events=self.memory_manager.get_recent_events(limit=12),
         )
 
     def set_control(
@@ -207,18 +313,23 @@ class WorldManager:
         return inhabitant
 
     async def _run_decision_for(self, character_id: str) -> None:
-        """Asynchronously decide an inhabitant's next action and broadcast the update."""
+        """Asynchronously decide an inhabitant's next action and record memory."""
         try:
             inhabitant = self.inhabitants.get(character_id)
             if inhabitant is None or self.decision_engine is None:
                 return
 
-            nearby_names = [
-                other.name
+            nearby = [
+                other
                 for other in self.inhabitants.values()
                 if other.id != character_id
                 and other.current_location == inhabitant.current_location
             ]
+            nearby_names = [o.name for o in nearby]
+            nearby_ids = [o.id for o in nearby]
+            memory_context = self.memory_manager.get_prompt_context(
+                inhabitant, nearby_ids=nearby_ids
+            )
 
             outcome = await self.decision_engine.decide_next_action(
                 inhabitant=inhabitant,
@@ -226,6 +337,7 @@ class WorldManager:
                 day=self.day,
                 time_of_day_minutes=self.time_of_day_minutes,
                 nearby_names=nearby_names,
+                memory_context=memory_context,
             )
 
             inhabitant.current_action = outcome.action
@@ -236,6 +348,17 @@ class WorldManager:
             inhabitant.busy_until_minute = (
                 self.time_of_day_minutes + outcome.duration_minutes
             )
+
+            if outcome.source == "llm":
+                self.memory_manager.record_activity_memory(
+                    character_id=inhabitant.id,
+                    summary=f"Decided to {outcome.activity.lower()} ({outcome.reason})",
+                    day=self.day,
+                    time_minutes=self.time_of_day_minutes,
+                    location_id=outcome.target_location,
+                    importance=6,
+                )
+                self.memory_manager.sync_character_state(inhabitant)
 
             await self._broadcast_json(
                 {"type": "inhabitant_updated", "data": inhabitant.model_dump()}

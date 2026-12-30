@@ -9,10 +9,12 @@ import uvicorn
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from backend.ai.conversation_engine import ConversationEngine
 from backend.ai.decision_engine import DecisionEngine
 from backend.ai.llm_client import LLMClient
 from backend.api.routes import router
 from backend.config import settings
+from backend.memory.memory_manager import MemoryManager
 from backend.simulation.world_manager import WorldManager
 
 
@@ -20,8 +22,14 @@ from backend.simulation.world_manager import WorldManager
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     """Manage startup and shutdown of shared backend services."""
     llm_client = LLMClient(settings)
-    decision_engine = DecisionEngine(llm_client=llm_client, llm_cooldown_seconds=45.0)
-    world_manager = WorldManager(decision_engine=decision_engine)
+    decision_engine = DecisionEngine(llm_client=llm_client, llm_cooldown_seconds=90.0)
+    memory_manager = MemoryManager()
+    conversation_engine = ConversationEngine(llm_client=llm_client)
+    world_manager = WorldManager(
+        decision_engine=decision_engine,
+        memory_manager=memory_manager,
+        conversation_engine=conversation_engine,
+    )
     await llm_client.start()
     world_manager.start()
     app.state.llm_client = llm_client

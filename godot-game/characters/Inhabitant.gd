@@ -1,6 +1,6 @@
 extends CharacterBody3D
 
-## 3D autonomous inhabitant with NavigationAgent3D movement, textured stylized rig, and role accessories.
+## 3D autonomous inhabitant with age-based physical features, role accessories, and anti-stuck navigation.
 
 const Mats = preload("res://scripts/ProceduralMaterials.gd")
 
@@ -15,6 +15,8 @@ var _paused: bool = false
 var _speed_multiplier: float = 1.0
 var _arrived_emitted: bool = false
 var _anim_time: float = 0.0
+var _stuck_timer: float = 0.0
+var _last_progress_pos: Vector3 = Vector3.ZERO
 
 var _nav_agent: NavigationAgent3D
 var _visual_root: Node3D
@@ -37,13 +39,27 @@ func setup(profile_data: Dictionary) -> void:
 		0.0,
 		float(pos_dict.get("z", 0.0))
 	)
+	_last_progress_pos = global_position
 
+	# Layer 2 for raycast picking; mask 1 so characters collide with world geometry, not each other
+	collision_layer = 2
+	collision_mask = 1
 	input_ray_pickable = true
+
+	var age := int(profile_data.get("age", 28))
+	if age >= 65:
+		move_speed = 2.8
+	elif age < 13:
+		move_speed = 3.3
+	else:
+		move_speed = 3.7
+
 	_build_collision()
 	_build_navigation_agent()
 	_build_stylized_rig(
 		Color(str(profile_data.get("color_hex", "#4fa3ff"))),
-		str(profile_data.get("occupation", ""))
+		str(profile_data.get("occupation", "")),
+		age
 	)
 	_update_label()
 
@@ -82,6 +98,8 @@ func set_navigation_target(target_pos: Vector3) -> void:
 		return
 	if _nav_agent.target_position.distance_to(target_pos) > 0.4:
 		_arrived_emitted = false
+		_stuck_timer = 0.0
+		_last_progress_pos = global_position
 	_nav_agent.target_position = target_pos
 
 
@@ -92,11 +110,24 @@ func _physics_process(delta: float) -> void:
 
 	if _nav_agent.is_navigation_finished():
 		velocity = Vector3.ZERO
+		_stuck_timer = 0.0
 		_animate_idle(delta)
 		if not _arrived_emitted:
 			_arrived_emitted = true
 			arrived_at_target.emit(character_id, global_position)
 		return
+
+	# Stuck detection & recovery: if no progress for 3.5s, trigger arrival/re-route
+	if global_position.distance_to(_last_progress_pos) > 0.35:
+		_last_progress_pos = global_position
+		_stuck_timer = 0.0
+	else:
+		_stuck_timer += delta * _speed_multiplier
+		if _stuck_timer >= 3.5:
+			_stuck_timer = 0.0
+			_arrived_emitted = true
+			arrived_at_target.emit(character_id, global_position)
+			return
 
 	var next_pos := _nav_agent.get_next_path_position()
 	var direction := next_pos - global_position
@@ -128,28 +159,58 @@ func _input_event(
 func _build_collision() -> void:
 	var col := CollisionShape3D.new()
 	var shape := CapsuleShape3D.new()
-	shape.radius = 0.38
-	shape.height = 1.8
+	shape.radius = 0.32
+	shape.height = 1.7
 	col.shape = shape
-	col.position = Vector3(0, 0.9, 0)
+	col.position = Vector3(0, 0.85, 0)
 	add_child(col)
 
 
 func _build_navigation_agent() -> void:
 	_nav_agent = NavigationAgent3D.new()
-	_nav_agent.path_desired_distance = 0.8
-	_nav_agent.target_desired_distance = 1.8
-	_nav_agent.radius = 0.45
+	_nav_agent.path_desired_distance = 1.0
+	_nav_agent.target_desired_distance = 2.4
+	_nav_agent.radius = 0.40
 	add_child(_nav_agent)
 
 
-func _build_stylized_rig(body_color: Color, occupation: String) -> void:
+func _age_height_scale(age: int) -> float:
+	var seed_offset := float(abs(character_id.hash()) % 7) * 0.012
+	if age < 13:
+		return 0.68 + seed_offset
+	if age < 18:
+		return 0.86 + seed_offset
+	if age >= 60:
+		return 0.90 + seed_offset * 0.6
+	return 0.97 + seed_offset
+
+
+func _age_hair_color(age: int) -> Color:
+	if age >= 60:
+		return Color(0.86, 0.88, 0.91)  # Silver / white hair
+	if age >= 45:
+		return Color(0.44, 0.45, 0.48)  # Salt-and-pepper graying hair
+	var palette := [
+		Color(0.14, 0.11, 0.09),  # Black / dark brown
+		Color(0.32, 0.20, 0.12),  # Chestnut
+		Color(0.55, 0.26, 0.14),  # Auburn
+		Color(0.76, 0.60, 0.32),  # Blonde
+		Color(0.22, 0.16, 0.13),  # Espresso
+	]
+	return palette[abs(character_id.hash()) % palette.size()]
+
+
+func _build_stylized_rig(body_color: Color, occupation: String, age: int) -> void:
 	_visual_root = Node3D.new()
+	var h_scale := _age_height_scale(age)
+	_visual_root.scale = Vector3(h_scale, h_scale, h_scale)
+	if age >= 68:
+		_visual_root.rotation.x = 0.06  # Subtle elder stoop
 	add_child(_visual_root)
 
 	var body_mat := Mats.make_textured_material(body_color, 0.82, 0.0, 0.16, 1.0)
 	var skin_mat := Mats.make_flat_material(Color(0.93, 0.79, 0.67), 0.7)
-	var hair_mat := Mats.make_textured_material(body_color.darkened(0.65), 0.85, 0.0, 0.2, 0.8)
+	var hair_mat := Mats.make_textured_material(_age_hair_color(age), 0.85, 0.0, 0.2, 0.8)
 	var pants_mat := Mats.make_textured_material(Color(0.20, 0.23, 0.30), 0.88, 0.0, 0.15, 0.9)
 	var shoe_mat := Mats.make_flat_material(Color(0.14, 0.11, 0.09), 0.6)
 	var eye_mat := Mats.make_flat_material(Color(0.08, 0.08, 0.10), 0.2)
@@ -160,7 +221,7 @@ func _build_stylized_rig(body_color: Color, occupation: String) -> void:
 	var belt := _make_box(Vector3(0, 0.72, 0), Vector3(0.46, 0.08, 0.34), shoe_mat)
 	_visual_root.add_child(belt)
 
-	# Head + Hair + Eyes (facing +Z)
+	# Head + Age-appropriate Hair + Eyes
 	var head := MeshInstance3D.new()
 	var head_mesh := SphereMesh.new()
 	head_mesh.radius = 0.21
@@ -186,13 +247,16 @@ func _build_stylized_rig(body_color: Color, occupation: String) -> void:
 	# Arms + Hands
 	_left_arm = _make_capsule(Vector3(-0.33, 1.02, 0), 0.075, 0.48, body_mat)
 	_visual_root.add_child(_left_arm)
-	var l_hand := _make_sphere(Vector3(0, -0.24, 0), 0.065, skin_mat)
-	_left_arm.add_child(l_hand)
+	_left_arm.add_child(_make_sphere(Vector3(0, -0.24, 0), 0.065, skin_mat))
 
 	_right_arm = _make_capsule(Vector3(0.33, 1.02, 0), 0.075, 0.48, body_mat)
 	_visual_root.add_child(_right_arm)
-	var r_hand := _make_sphere(Vector3(0, -0.24, 0), 0.065, skin_mat)
-	_right_arm.add_child(r_hand)
+	_right_arm.add_child(_make_sphere(Vector3(0, -0.24, 0), 0.065, skin_mat))
+
+	# Walking cane for seniors (70+)
+	if age >= 70:
+		var cane_mat := Mats.make_flat_material(Color(0.42, 0.26, 0.14), 0.7)
+		_right_arm.add_child(_make_cylinder(Vector3(0, -0.58, 0.06), 0.025, 0.72, cane_mat))
 
 	# Legs + Shoes
 	_left_leg = _make_capsule(Vector3(-0.12, 0.44, 0), 0.09, 0.56, pants_mat)
@@ -203,7 +267,6 @@ func _build_stylized_rig(body_color: Color, occupation: String) -> void:
 	_visual_root.add_child(_right_leg)
 	_right_leg.add_child(_make_box(Vector3(0, -0.28, 0.04), Vector3(0.14, 0.10, 0.22), shoe_mat))
 
-	# Role-specific accessories
 	_add_occupation_accessories(occupation)
 
 	# Selection ring
@@ -218,9 +281,9 @@ func _build_stylized_rig(body_color: Color, occupation: String) -> void:
 	_selection_ring.visible = false
 	add_child(_selection_ring)
 
-	# Compact floating label
+	# Floating label scaled above head height
 	_name_label = Label3D.new()
-	_name_label.position = Vector3(0, 2.15, 0)
+	_name_label.position = Vector3(0, 2.15 * h_scale + 0.15, 0)
 	_name_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	_name_label.font_size = 24
 	_name_label.outline_size = 5
@@ -250,6 +313,12 @@ func _add_occupation_accessories(occupation: String) -> void:
 		var satchel := Mats.make_flat_material(Color(0.45, 0.28, 0.16), 0.8)
 		_visual_root.add_child(_make_cylinder(Vector3(0.03, 1.75, -0.02), 0.23, 0.09, beret))
 		_visual_root.add_child(_make_box(Vector3(-0.24, 0.74, 0.02), Vector3(0.10, 0.24, 0.24), satchel))
+	elif occ == "police officer" or occ == "police chief":
+		var cap := Mats.make_flat_material(Color(0.12, 0.22, 0.46), 0.7)
+		_visual_root.add_child(_make_cylinder(Vector3(0, 1.76, 0), 0.23, 0.11, cap))
+	elif occ == "doctor" or occ == "nurse" or occ == "paramedic":
+		var coat := Mats.make_flat_material(Color(0.95, 0.96, 0.98), 0.75)
+		_visual_root.add_child(_make_box(Vector3(0, 0.90, 0.20), Vector3(0.34, 0.46, 0.05), coat))
 
 
 func _make_capsule(pos: Vector3, radius: float, height: float, mat: Material) -> MeshInstance3D:

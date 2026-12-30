@@ -7,6 +7,7 @@ signal status_received(status_data: Dictionary)
 signal test_response_received(response_data: Dictionary)
 signal world_state_received(world_data: Dictionary)
 signal inhabitant_updated(inhabitant_data: Dictionary)
+signal world_event_received(event_data: Dictionary)
 signal websocket_state_changed(connected: bool)
 signal request_failed(error_message: String)
 
@@ -157,6 +158,8 @@ func _handle_ws_message(msg: Dictionary) -> void:
 			world_state_received.emit(data)
 		"inhabitant_updated":
 			inhabitant_updated.emit(data)
+		"world_event":
+			world_event_received.emit(data)
 		"ai_test_result":
 			test_response_received.emit(data)
 

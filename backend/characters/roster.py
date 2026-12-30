@@ -1,4 +1,4 @@
-"""Town locations and initial five test inhabitants with full Milestone 3 profiles."""
+"""Town locations (all positioned at walkable entrances) and 30 diverse inhabitants."""
 
 from __future__ import annotations
 
@@ -11,98 +11,143 @@ from backend.models.world_models import (
 
 
 def create_default_locations() -> list[LocationInfo]:
-    """Return the town's buildings, shops, and public spaces."""
+    """Return the town's 14 locations with coordinates on walkable entrances/paths."""
     return [
         LocationInfo(
             id="town_square",
             name="Town Square",
             category="public",
-            position=Vec3(x=0.0, y=0.0, z=0.0),
+            position=Vec3(x=3.5, y=0.0, z=3.5),
         ),
         LocationInfo(
             id="house_north",
             name="North Cottage",
             category="house",
-            position=Vec3(x=-15.0, y=0.0, z=-14.0),
+            position=Vec3(x=-15.0, y=0.0, z=-21.0),
         ),
         LocationInfo(
             id="house_east",
             name="East Residence",
             category="house",
-            position=Vec3(x=17.0, y=0.0, z=-13.0),
+            position=Vec3(x=17.0, y=0.0, z=-20.5),
         ),
         LocationInfo(
             id="house_south",
             name="South Villa",
             category="house",
-            position=Vec3(x=-15.0, y=0.0, z=14.0),
+            position=Vec3(x=-15.0, y=0.0, z=8.0),
         ),
         LocationInfo(
             id="town_bakery",
             name="Town Bakery",
             category="workplace",
-            position=Vec3(x=-17.0, y=0.0, z=-6.5),
+            position=Vec3(x=-17.0, y=0.0, z=-2.5),
         ),
         LocationInfo(
             id="workshop",
             name="Craftsman Workshop",
             category="workplace",
-            position=Vec3(x=17.0, y=0.0, z=7.5),
+            position=Vec3(x=17.0, y=0.0, z=3.0),
         ),
         LocationInfo(
             id="general_store",
             name="General Store",
             category="shop",
-            position=Vec3(x=7.5, y=0.0, z=-10.5),
+            position=Vec3(x=3.5, y=0.0, z=-11.5),
         ),
         LocationInfo(
             id="park",
             name="Willow Park",
             category="park",
-            position=Vec3(x=15.0, y=0.0, z=18.0),
+            position=Vec3(x=15.0, y=0.0, z=18.5),
         ),
         LocationInfo(
             id="police_station",
             name="Police Station",
             category="service",
-            position=Vec3(x=-36.0, y=0.0, z=-14.0),
+            position=Vec3(x=-31.5, y=0.0, z=-14.0),
         ),
         LocationInfo(
             id="hospital",
             name="Town Hospital",
             category="service",
-            position=Vec3(x=37.0, y=0.0, z=-14.0),
+            position=Vec3(x=32.0, y=0.0, z=-14.0),
         ),
         LocationInfo(
             id="lake",
             name="Willow Lake Pier",
             category="park",
-            position=Vec3(x=30.0, y=0.0, z=28.0),
+            position=Vec3(x=29.0, y=0.0, z=26.0),
         ),
         LocationInfo(
             id="west_bungalow",
             name="West Bungalow",
             category="house",
-            position=Vec3(x=-35.0, y=0.0, z=14.0),
+            position=Vec3(x=-31.5, y=0.0, z=14.0),
         ),
         LocationInfo(
             id="shopping_mall",
             name="Grandview Mall",
             category="shop",
-            position=Vec3(x=64.0, y=0.0, z=-6.0),
+            position=Vec3(x=64.0, y=0.0, z=-5.0),
         ),
         LocationInfo(
             id="woodland_park",
             name="Woodland Park",
             category="park",
-            position=Vec3(x=10.0, y=0.0, z=56.0),
+            position=Vec3(x=10.0, y=0.0, z=54.0),
         ),
     ]
 
 
+def _make_extra_inhabitant(
+    idx: int,
+    name: str,
+    age: int,
+    occupation: str,
+    personality: str,
+    interests: list[str],
+    home: str,
+    work: str,
+    start_loc: str,
+    target_loc: str,
+    pos: tuple[float, float],
+    color_hex: str,
+) -> InhabitantState:
+    return InhabitantState(
+        id=f"character_{idx:03d}",
+        name=name,
+        age=age,
+        occupation=occupation,
+        personality=personality,
+        interests=interests,
+        skills={occupation.lower().split()[0]: 6, "social": 5},
+        short_term_goals=[f"Spend time at {target_loc.replace('_', ' ')}"],
+        long_term_goals=[f"Build a happy life in town as a {occupation}"],
+        financial_status=float(60 + (idx * 17) % 240),
+        needs=CharacterNeeds(
+            hunger=float(55 + (idx * 7) % 35),
+            energy=float(60 + (idx * 11) % 35),
+            social=float(50 + (idx * 9) % 40),
+            happiness=float(60 + (idx * 5) % 30),
+            comfort=float(65 + (idx * 6) % 30),
+        ),
+        home_location=home,
+        work_location=work,
+        current_location=start_loc,
+        current_action="travel",
+        current_activity=f"Walking to {target_loc.replace('_', ' ')}",
+        decision_reason="Daily town routine",
+        decision_source="routine",
+        target_location=target_loc,
+        position=Vec3(x=pos[0], y=0.0, z=pos[1]),
+        color_hex=color_hex,
+    )
+
+
 def create_test_inhabitants() -> list[InhabitantState]:
-    """Return the five initial test inhabitants with needs, goals, and skills."""
-    return [
+    """Return 30 diverse inhabitants spanning children, teens, adults, and seniors."""
+    base_five = [
         InhabitantState(
             id="character_001",
             name="Elena",
@@ -123,7 +168,7 @@ def create_test_inhabitants() -> list[InhabitantState]:
             decision_reason="Morning shift at the bakery",
             decision_source="routine",
             target_location="town_bakery",
-            position=Vec3(x=-3.0, y=0.0, z=-2.0),
+            position=Vec3(x=-4.0, y=0.0, z=-2.0),
             color_hex="#f4a261",
         ),
         InhabitantState(
@@ -146,7 +191,7 @@ def create_test_inhabitants() -> list[InhabitantState]:
             decision_reason="Starting morning craft work",
             decision_source="routine",
             target_location="workshop",
-            position=Vec3(x=13.0, y=0.0, z=-9.0),
+            position=Vec3(x=17.0, y=0.0, z=-21.0),
             color_hex="#e76f51",
         ),
         InhabitantState(
@@ -169,7 +214,7 @@ def create_test_inhabitants() -> list[InhabitantState]:
             decision_reason="Opening the shop for customers",
             decision_source="routine",
             target_location="general_store",
-            position=Vec3(x=-10.0, y=0.0, z=11.0),
+            position=Vec3(x=-10.0, y=0.0, z=4.0),
             color_hex="#2a9d8f",
         ),
         InhabitantState(
@@ -192,7 +237,7 @@ def create_test_inhabitants() -> list[InhabitantState]:
             decision_reason="Morning park maintenance",
             decision_source="routine",
             target_location="park",
-            position=Vec3(x=3.0, y=0.0, z=3.0),
+            position=Vec3(x=4.0, y=0.0, z=4.0),
             color_hex="#8ab17d",
         ),
         InhabitantState(
@@ -215,7 +260,40 @@ def create_test_inhabitants() -> list[InhabitantState]:
             decision_reason="Gathering stories in the square",
             decision_source="routine",
             target_location="town_square",
-            position=Vec3(x=2.0, y=0.0, z=-11.0),
+            position=Vec3(x=3.5, y=0.0, z=-10.0),
             color_hex="#6c8cff",
         ),
     ]
+
+    extras_spec = [
+        (6, "Maya", 9, "Student", "Playful, energetic, curious", ["games", "animals"], "house_north", "park", "house_north", "park", (-14.0, -21.0), "#ff9f1c"),
+        (7, "Toby", 12, "Student", "Adventurous, friendly, fast", ["skateboarding", "fishing"], "house_south", "lake", "town_square", "lake", (-2.0, 4.0), "#2ec4b6"),
+        (8, "Sophie", 16, "Student", "Creative, dreamy, artistic", ["sketching", "music"], "west_bungalow", "woodland_park", "west_bungalow", "woodland_park", (-29.0, 14.0), "#e0aaff"),
+        (9, "Sam", 11, "Student", "Inquisitive, cheerful, active", ["bugs", "trees"], "house_east", "park", "house_east", "park", (15.0, -21.0), "#ffd166"),
+        (10, "Lily", 15, "Student", "Social, fashionable, upbeat", ["shopping", "coffee"], "house_south", "shopping_mall", "house_south", "shopping_mall", (-12.0, 2.0), "#ff6b6b"),
+        (11, "Noah", 21, "Barista", "Laid-back, witty, musical", ["coffee", "guitar"], "house_north", "town_bakery", "town_square", "town_bakery", (-5.0, 1.0), "#a8dadc"),
+        (12, "Ava", 26, "Paramedic", "Calm, brave, compassionate", ["medicine", "running"], "house_east", "hospital", "hospital", "hospital", (30.0, -14.0), "#e63946"),
+        (13, "Liam", 29, "Police Officer", "Vigilant, fair, disciplined", ["fitness", "town safety"], "west_bungalow", "police_station", "police_station", "town_square", (-29.0, -14.0), "#457b9d"),
+        (14, "Zoe", 22, "Retail Clerk", "Enthusiastic, helpful, trendy", ["fashion", "socializing"], "house_south", "shopping_mall", "shopping_mall", "shopping_mall", (56.0, -2.0), "#f72585"),
+        (15, "Ethan", 33, "Carpenter", "Hardworking, patient, grounded", ["woodwork", "hiking"], "west_bungalow", "workshop", "west_bungalow", "workshop", (-28.0, 18.0), "#b5651d"),
+        (16, "Chloe", 25, "Botanist", "Gentle, observant, scholarly", ["plants", "lake"], "house_north", "woodland_park", "park", "woodland_park", (14.0, 18.0), "#52b788"),
+        (17, "Lucas", 30, "Delivery Driver", "Punctual, talkative, upbeat", ["roads", "food"], "house_east", "general_store", "general_store", "shopping_mall", (2.0, -12.0), "#f77f00"),
+        (18, "Hannah", 42, "Doctor", "Focused, caring, analytical", ["health", "reading"], "house_south", "hospital", "hospital", "hospital", (29.0, -12.0), "#90e0ef"),
+        (19, "Owen", 47, "Police Chief", "Protective, observant, steady", ["law", "chess"], "west_bungalow", "police_station", "police_station", "police_station", (-29.0, -12.0), "#1d3557"),
+        (20, "Priya", 39, "Mall Manager", "Ambitious, organized, polite", ["retail", "events"], "house_east", "shopping_mall", "shopping_mall", "shopping_mall", (60.0, -1.0), "#7209b7"),
+        (21, "Victor", 52, "Architect", "Thoughtful, precise, cultured", ["buildings", "parks"], "house_south", "town_square", "town_square", "woodland_park", (1.0, -4.0), "#5c677d"),
+        (22, "Nora", 45, "Florist", "Cheerful, nurturing, artistic", ["flowers", "tea"], "west_bungalow", "park", "park", "general_store", (12.0, 18.0), "#ff758f"),
+        (23, "Daniel", 56, "Accountant", "Methodical, quiet, loyal", ["finance", "walking"], "house_east", "general_store", "house_east", "general_store", (12.0, -22.0), "#4a5759"),
+        (24, "Grace", 49, "Nurse", "Warm, tireless, empathetic", ["care", "gardening"], "house_north", "hospital", "hospital", "town_bakery", (28.0, -16.0), "#48cae4"),
+        (25, "Arthur", 67, "Retired Teacher", "Wise, storyteller, kind", ["history", "reading"], "house_south", "woodland_park", "town_square", "woodland_park", (-2.0, -5.0), "#8d99ae"),
+        (26, "Evelyn", 72, "Retired Baker", "Sweet, nostalgic, observant", ["baking", "gossip"], "house_north", "town_bakery", "town_bakery", "town_square", (-17.0, -1.0), "#d4a373"),
+        (27, "Walter", 76, "Retired Angler", "Patient, humorous, calm", ["fishing", "nature"], "west_bungalow", "lake", "lake", "lake", (28.0, 26.0), "#588157"),
+        (28, "Beatrice", 64, "Librarian", "Curious, articulate, serene", ["books", "parks"], "house_east", "town_square", "town_square", "park", (5.0, 2.0), "#9b5de5"),
+        (29, "George", 74, "Retired Mason", "Sturdy, proud, friendly", ["stonework", "walks"], "west_bungalow", "workshop", "workshop", "town_square", (17.0, 1.0), "#7f5539"),
+        (30, "Martha", 69, "Community Elder", "Welcoming, perceptive, warm", ["community", "flowers"], "house_south", "park", "park", "shopping_mall", (16.0, 16.0), "#bc6c25"),
+    ]
+
+    for spec in extras_spec:
+        base_five.append(_make_extra_inhabitant(*spec))
+
+    return base_five

@@ -14,7 +14,7 @@ def test_world_state_has_locations_and_five_inhabitants() -> None:
         data = resp.json()
         assert data["day"] >= 1
         assert len(data["locations"]) == 14
-        assert len(data["inhabitants"]) == 5
+        assert len(data["inhabitants"]) == 30
 
 
 def test_world_control_pause_and_speed() -> None:

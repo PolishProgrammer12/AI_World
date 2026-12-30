@@ -40,6 +40,38 @@ class CharacterNeeds(BaseModel):
         self.comfort = max(0.0, min(100.0, round(self.comfort, 1)))
 
 
+class MemoryEntry(BaseModel):
+    """A short-term, long-term, or relationship memory for an inhabitant."""
+
+    category: str  # short_term | long_term | relationship
+    summary: str
+    related_character_id: str | None = None
+    location_id: str | None = None
+    importance: int = 5
+    day: int = 1
+    time_minutes: float = 0.0
+
+
+class RelationshipInfo(BaseModel):
+    """Directed relationship state toward another inhabitant."""
+
+    target_id: str
+    target_name: str
+    affinity: float = 10.0  # -100 to 100
+    familiarity: float = 5.0  # 0 to 100
+    summary: str = ""
+    last_day: int = 1
+
+
+class WorldEventInfo(BaseModel):
+    """Recent world event or conversation broadcast to the UI."""
+
+    day: int = 1
+    time_minutes: float = 0.0
+    event_type: str = "info"
+    description: str
+
+
 class InhabitantState(BaseModel):
     """Live state and profile of a town inhabitant synchronized with Godot."""
 
@@ -54,6 +86,8 @@ class InhabitantState(BaseModel):
     long_term_goals: list[str] = Field(default_factory=list)
     financial_status: float = 100.0
     needs: CharacterNeeds = Field(default_factory=CharacterNeeds)
+    memories: list[MemoryEntry] = Field(default_factory=list)
+    relationships: list[RelationshipInfo] = Field(default_factory=list)
     home_location: str
     work_location: str
     current_location: str
@@ -77,6 +111,7 @@ class WorldStateSnapshot(BaseModel):
     speed_multiplier: float = 1.0
     locations: list[LocationInfo] = Field(default_factory=list)
     inhabitants: list[InhabitantState] = Field(default_factory=list)
+    recent_events: list[WorldEventInfo] = Field(default_factory=list)
 
 
 class WorldControlRequest(BaseModel):

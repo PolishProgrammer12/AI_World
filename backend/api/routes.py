@@ -122,6 +122,35 @@ async def get_world_state(
     return world_manager.get_snapshot()
 
 
+@router.get("/world/events")
+async def get_world_events(
+    world_manager: WorldManager = Depends(get_world_manager),
+) -> dict[str, Any]:
+    """Return recent world events and conversations."""
+    return {
+        "events": [
+            e.model_dump() for e in world_manager.memory_manager.get_recent_events(limit=20)
+        ]
+    }
+
+
+@router.get("/characters/{character_id}/memories")
+async def get_character_memories(
+    character_id: str,
+    world_manager: WorldManager = Depends(get_world_manager),
+) -> dict[str, Any]:
+    """Return persisted memories and relationships for an inhabitant."""
+    if character_id not in world_manager.inhabitants:
+        raise HTTPException(status_code=404, detail="Unknown character_id.")
+    inhabitant = world_manager.inhabitants[character_id]
+    world_manager.memory_manager.sync_character_state(inhabitant)
+    return {
+        "character_id": character_id,
+        "memories": [m.model_dump() for m in inhabitant.memories],
+        "relationships": [r.model_dump() for r in inhabitant.relationships],
+    }
+
+
 @router.post("/world/control", response_model=WorldStateSnapshot)
 async def control_world(
     payload: WorldControlRequest,

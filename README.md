@@ -151,5 +151,19 @@ Open `godot-game/project.godot` in Godot 4.3+ (tested on **Godot 4.8**) and pres
 - **Dense, Organic Nature**:
   - Scattered 115+ biome-blended **Spruce/Pine, Birch, and Oak** trees, 65+ **bushes**, and 185+ **grass tufts** with road/building exclusion zones.
 
+### Milestone 4 (Core): Memory, Relationships, Conversations & 30-Inhabitant Population
+- **SQLite Memory & Relationship System** (`backend/database/db.py`, `backend/memory/memory_manager.py`, `backend/models/world_models.py`):
+  - Added persistent SQLite storage (`data/worlds/world.db`) for `short_term`, `long_term` (importance ≥ 7), and `relationship` memories, directed `relationships` (affinity `-100..100`, familiarity `0..100`), and `world_events`, with deduplication.
+  - Added `GET /world/events` and `GET /characters/{character_id}/memories` endpoints in `backend/api/routes.py`.
+- **Autonomous Conversations & Memory-Influenced Decisions** (`backend/ai/conversation_engine.py`, `backend/ai/prompts.py`, `backend/simulation/world_manager.py`):
+  - Co-located inhabitants hold autonomous conversations via LM Studio (with deterministic fallback), updating mutual memories, relationship affinity, and `social`/`happiness` needs, and broadcasting live `world_event` updates.
+  - Injected recent memories and nearby relationship context into `DecisionEngine` prompts so past experiences influence future choices.
+- **30 Inhabitants, Age Features & Anti-Stuck Fixes** (`backend/characters/roster.py`, `godot-game/characters/Inhabitant.gd`, `godot-game/ui/WorldHUD.gd`, `godot-game/scenes/Main.tscn`):
+  - Expanded population from 5 to **30 diverse inhabitants** spanning children (9–12), teens (15–16), young/middle-aged adults (21–56), and seniors (64–76).
+  - Added age-based physical features: height scaling (`0.68x`–`1.04x`), hair color progression (natural palette → salt-and-pepper graying at 45+ → silver/white at 60+), subtle senior stoop + walking cane (70+), and police/medical uniforms.
+  - Fixed stuck navigation by moving all 14 location waypoints outside building colliders onto walkable entrances, separating character collision layers (`layer = 2`, `mask = 1`), increasing `NavigationAgent3D` arrival radius, and adding a `3.5s` stuck-recovery check.
+  - Updated `Main.tscn` and `WorldHUD.gd` with **Relationships**, **Recent Memories**, and a live **Recent World Events** panel, plus optimized roster rendering for 30 characters.
+
+
 
 
